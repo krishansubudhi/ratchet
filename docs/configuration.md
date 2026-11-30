@@ -51,7 +51,9 @@ friends; `//` and `/* */` for C-family languages, JS/TS, Go, Rust and CSS;
 identifier or number is 1 token, each punctuation character is 1, and
 whitespace is free, so layout costs nothing. A trailing comma before `)`,
 `]` or `}` is free, since formatters add it. Ceilings, `max_file_lines`,
-`file_ceilings` and grants are all in the chosen unit.
+`file_ceilings` and grants are all in the chosen unit. Without
+`--max-file-lines`, `init --unit tokens` sets the per-file limit to 400
+lines' worth of tokens at the repo's own tokens per line, rounded to 100.
 
 Don't edit `ceilings` or `file_ceilings` by hand to raise them: use
 `ratchet grant` (see [How grants work](how-it-works.md#how-grants-work)).

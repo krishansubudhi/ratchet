@@ -83,12 +83,20 @@ def default_groups(paths: list[str]) -> dict[str, dict[str, list[str]]]:
     }
 
 
-def scaffold(root: str, max_file_lines: int, slack: int,
+def scaffold(root: str, max_file_lines: int | None, slack: int,
              unit: str = "lines") -> dict[str, Any]:
     """Ceilings at today's totals plus slack; files already over the per-file
-    limit are recorded at their size: they may shrink, never grow."""
+    limit are recorded at their size: they may shrink, never grow. With no
+    per-file limit given, tokens mode scales the 400-line default by the
+    repo's own tokens per line."""
     groups = default_groups(measure.list_files(root))
     sizes = measure.measure(root, groups, unit)
+    if max_file_lines is None:
+        per_line = 1.0
+        if unit == "tokens":
+            lines = sum(sum(f.values()) for f in measure.measure(root, groups, "lines").values())
+            per_line = sum(sum(f.values()) for f in sizes.values()) / lines if lines else 10.0
+        max_file_lines = max(DEFAULT_MAX_FILE_LINES, int(round(DEFAULT_MAX_FILE_LINES * per_line, -2)))
     return {
         "version": VERSION,
         **({"unit": unit} if unit != "lines" else {}),

@@ -88,6 +88,43 @@ Refused again on the same change? Stop here: report these numbers to a human ins
 Humans see the same facts with "allow the growth" instead of "ask a human".
 Other wordings: [How it works](docs/how-it-works.md#refusal-wording).
 
+## Count tokens, not lines
+
+A line budget has a loophole: squeezing code onto fewer lines makes it look
+smaller without removing anything, and an agent pushed against the ceiling
+will find that. A token budget closes it. Running a formatter, joining
+lines or splitting them barely moves the count, so the only way back under
+is to actually remove code. On one real 35,000-line Python repo,
+`ruff format` added 34% to the line count and 0.1% to the token count.
+
+Turn it on when you create the baseline:
+
+```sh
+ratchet init --unit tokens
+```
+
+That writes `"unit": "tokens"` into `.ratchet.json`, and every ceiling,
+per-file limit and grant is then counted in tokens. From a real run
+(trimmed; `init` also writes the groups and `file_ceilings`):
+
+```json
+{
+  "version": 1,
+  "unit": "tokens",
+  "max_file_lines": 2400,
+  "ceilings": {"source": 26, "tests": 21}
+}
+```
+
+A refusal then reads `source grew 16 tokens past its limit (42 / 26)` and
+says roughly how many lines that is in your repo. Words, numbers and
+punctuation are a token each, whitespace is free, and strings and comments
+cost one token per five characters. Details:
+[Configuration](docs/configuration.md).
+
+Lines stay the default. A config with no `"unit"` key counts lines exactly
+as before, so existing setups keep working unchanged.
+
 ## More
 
 - [Code growth, 2023 to 2026](docs/code-growth.md): line counts for 24 open-source repos; mature projects grew faster in 2026 than in 2023 to 2025.

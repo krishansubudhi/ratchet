@@ -345,8 +345,8 @@ def parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("init", help="scan the repo and write %s" % config.CONFIG)
-    s.add_argument("--max-file-lines", type=int,
-                   default=config.DEFAULT_MAX_FILE_LINES)
+    s.add_argument("--max-file-lines", type=int, default=None,
+                   help="per-file limit (default: 400 lines, or that many lines' worth of tokens)")
     s.add_argument("--slack", type=int, default=0,
                    help="lines of headroom kept above the measured totals")
     s.add_argument("--force", action="store_true")

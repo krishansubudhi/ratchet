@@ -67,6 +67,14 @@ def test_budget_breach_in_tokens(repo, capsys):
     assert json.loads(capsys.readouterr().out)["unit"] == "tokens"
 
 
+def test_init_scales_file_limit_to_tokens(repo, capsys):
+    assert run(repo, "init", "--unit", "tokens") == 0
+    cfg = json.loads(repo.read(".ratchet.json"))
+    assert cfg["max_file_lines"] > 400 and cfg["max_file_lines"] % 100 == 0
+    assert run(repo, "init", "--force") == 0
+    assert json.loads(repo.read(".ratchet.json"))["max_file_lines"] == 400
+
+
 def test_file_breach_in_tokens(repo, capsys):
     run(repo, "init", "--unit", "tokens", "--max-file-lines", "352")
     repo.commit()
