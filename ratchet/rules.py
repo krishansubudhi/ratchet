@@ -10,13 +10,13 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Any, Mapping, Sequence
 
-Sizes = Mapping[str, Mapping[str, int]]   # group -> path -> lines
+Sizes = Mapping[str, Mapping[str, int]]  # group -> path -> lines
 
 
 @dataclass
 class Violation:
-    kind: str             # "budget" | "file-size" | "unpaid-raise" | "grants-log"
-    target: str           # a group name, "file:PATH", or a config key
+    kind: str  # "budget" | "file-size" | "unpaid-raise" | "grants-log"
+    target: str  # a group name, "file:PATH", or a config key
     measured: int
     ceiling: int
     message: str
@@ -28,8 +28,9 @@ class Violation:
         return self.measured - self.ceiling
 
     def to_dict(self) -> dict[str, Any]:
-        return dict(asdict(self), over=self.over,
-                    seams=[{"line": n, "at": s} for n, s in self.seams])
+        return dict(
+            asdict(self), over=self.over, seams=[{"line": n, "at": s} for n, s in self.seams]
+        )
 
 
 def file_limit(cfg: Mapping[str, Any], path: str) -> int:
@@ -40,42 +41,81 @@ def totals(sizes: Sizes) -> dict[str, int]:
     return {g: sum(files.values()) for g, files in sizes.items()}
 
 
-def rule_budget(cfg: Mapping[str, Any], sizes: Sizes,
-                ceilings: Mapping[str, int] | None = None) -> list[Violation]:
+def rule_budget(
+    cfg: Mapping[str, Any],
+    sizes: Sizes,
+    ceilings: Mapping[str, int] | None = None,
+    per_line: float | None = None,
+) -> list[Violation]:
     caps = ceilings or cfg["ceilings"]
+    unit = cfg.get("unit", "lines")
     out = []
     for group, total in totals(sizes).items():
         cap = int(caps.get(group, cfg["ceilings"][group]))
         if total <= cap:
             continue
-        out.append(Violation(
-            "budget", group, total, cap,
-            "%s grew %s past its limit (%s / %s)" % (
-                group, lines(total - cap), n(total), n(cap)),
-            "remove %s of code (dead code, duplicates)" % lines(total - cap)))
+        fix = "remove %s of code (dead code, duplicates)" % amount(total - cap, unit)
+        if unit == "tokens" and per_line:
+            fix = (
+                "remove %s of code (~%s at this repo's %.1f tokens/line; "
+                "dead code, duplicates)"
+                % (amount(total - cap, unit), lines(round((total - cap) / per_line)), per_line)
+            )
+        out.append(
+            Violation(
+                "budget",
+                group,
+                total,
+                cap,
+                "%s grew %s past its limit (%s / %s)"
+                % (group, amount(total - cap, unit), n(total), n(cap)),
+                fix,
+            )
+        )
     return out
 
 
-def rule_file_size(cfg: Mapping[str, Any], sizes: Sizes,
-                   limits: Mapping[str, int] | None = None) -> list[Violation]:
+def rule_file_size(
+    cfg: Mapping[str, Any],
+    sizes: Sizes,
+    limits: Mapping[str, int] | None = None,
+    per_line: float | None = None,
+) -> list[Violation]:
+    unit = cfg.get("unit", "lines")
     out = []
     for files in sizes.values():
         for path, size in sorted(files.items()):
             cap = int((limits or {}).get(path, file_limit(cfg, path)))
             if size <= cap:
                 continue
-            out.append(Violation(
-                "file-size", "file:" + path, size, cap,
-                "%s is %s past its %s (%s / %s)" % (
-                    path, lines(size - cap), "recorded size" if
-                    path in cfg["file_ceilings"] else "limit", n(size), n(cap)),
-                "split it at a seam: move a cohesive group of definitions "
-                "into a new file, each under %s" % lines(cfg["max_file_lines"])))
+            approx = (
+                " (~%s)" % lines(round(size / per_line)) if unit == "tokens" and per_line else ""
+            )
+            out.append(
+                Violation(
+                    "file-size",
+                    "file:" + path,
+                    size,
+                    cap,
+                    "%s is %s past its %s (%s / %s)%s"
+                    % (
+                        path,
+                        amount(size - cap, unit),
+                        "recorded size" if path in cfg["file_ceilings"] else "limit",
+                        n(size),
+                        n(cap),
+                        approx,
+                    ),
+                    "split it at a seam: move a cohesive group of definitions "
+                    "into a new file, each under %s" % amount(cfg["max_file_lines"], unit),
+                )
+            )
     return out
 
 
-def near_files(cfg: Mapping[str, Any], sizes: Sizes, headroom: float = 0.1
-              ) -> list[tuple[str, int, int]]:
+def near_files(
+    cfg: Mapping[str, Any], sizes: Sizes, headroom: float = 0.1
+) -> list[tuple[str, int, int]]:
     """(path, lines, cap) for files within `headroom` of their per-file cap
     or over it, least remaining first."""
     out = []
@@ -102,8 +142,7 @@ def granted(grants: Sequence[Mapping[str, Any]]) -> dict[str, int]:
     return out
 
 
-def allowed(base: Mapping[str, Any], new_grants: Sequence[Mapping[str, Any]]
-            ) -> dict[str, int]:
+def allowed(base: Mapping[str, Any], new_grants: Sequence[Mapping[str, Any]]) -> dict[str, int]:
     """Each limit's maximum: the base's value plus what humans granted since."""
     was = limits_of(base)
     out = dict(was)
@@ -117,8 +156,9 @@ def _was(limits: Mapping[str, int], target: str) -> int:
     return limits.get(target, default)
 
 
-def rule_unpaid_raise(cfg: Mapping[str, Any], base: Mapping[str, Any],
-                      new_grants: Sequence[Mapping[str, Any]]) -> list[Violation]:
+def rule_unpaid_raise(
+    cfg: Mapping[str, Any], base: Mapping[str, Any], new_grants: Sequence[Mapping[str, Any]]
+) -> list[Violation]:
     """Editing the config by hand is the same as growing past it."""
     cap = allowed(base, new_grants)
     out = []
@@ -126,27 +166,41 @@ def rule_unpaid_raise(cfg: Mapping[str, Any], base: Mapping[str, Any],
         most = _was(cap, target)
         if value <= most:
             continue
-        out.append(Violation(
-            "unpaid-raise", target, value, most,
-            "%s limit was raised to %s, but the base plus grants allows %s" % (
-                target, n(value), n(most)),
-            "do not edit the config to make room; revert the change to "
-            "it. Only a human raises a limit, with `ratchet grant`."))
+        out.append(
+            Violation(
+                "unpaid-raise",
+                target,
+                value,
+                most,
+                "%s limit was raised to %s, but the base plus grants allows %s"
+                % (target, n(value), n(most)),
+                "do not edit the config to make room; revert the change to "
+                "it. Only a human raises a limit, with `ratchet grant`.",
+            )
+        )
     return out
 
 
-def rule_grants_log(base_log: Sequence[Mapping[str, Any]],
-                    log: Sequence[Mapping[str, Any]]) -> list[Violation]:
-    if list(log[:len(base_log)]) == list(base_log):
+def rule_grants_log(
+    base_log: Sequence[Mapping[str, Any]], log: Sequence[Mapping[str, Any]]
+) -> list[Violation]:
+    if list(log[: len(base_log)]) == list(base_log):
         return []
-    return [Violation(
-        "grants-log", "grants-log", len(log), len(base_log),
-        "the grants log was edited, not appended to",
-        "restore the existing lines exactly; grants are only ever added.")]
+    return [
+        Violation(
+            "grants-log",
+            "grants-log",
+            len(log),
+            len(base_log),
+            "the grants log was edited, not appended to",
+            "restore the existing lines exactly; grants are only ever added.",
+        )
+    ]
 
 
-def effective(cfg: Mapping[str, Any], base: Mapping[str, Any] | None,
-              new_grants: Sequence[Mapping[str, Any]]) -> dict[str, int]:
+def effective(
+    cfg: Mapping[str, Any], base: Mapping[str, Any] | None, new_grants: Sequence[Mapping[str, Any]]
+) -> dict[str, int]:
     """The config's limits, capped under --base at the base plus new grants."""
     mine = limits_of(cfg)
     if base is None:
@@ -155,19 +209,21 @@ def effective(cfg: Mapping[str, Any], base: Mapping[str, Any] | None,
     return {k: min(v, cap.get(k, v)) for k, v in mine.items()}
 
 
-def check(cfg: Mapping[str, Any], sizes: Sizes,
-          base: Mapping[str, Any] | None = None,
-          base_log: Sequence[Mapping[str, Any]] = (),
-          log: Sequence[Mapping[str, Any]] = ()) -> list[Violation]:
-    new_grants = list(log[len(base_log):]) if base is not None else []
+def check(
+    cfg: Mapping[str, Any],
+    sizes: Sizes,
+    base: Mapping[str, Any] | None = None,
+    base_log: Sequence[Mapping[str, Any]] = (),
+    log: Sequence[Mapping[str, Any]] = (),
+    per_line: float | None = None,
+) -> list[Violation]:
+    new_grants = list(log[len(base_log) :]) if base is not None else []
     caps = effective(cfg, base, new_grants)
     limit = caps["max_file_lines"]
-    limits = {p: caps.get("file:" + p, limit)
-              for group in sizes.values() for p in group}
-    out = rule_budget(cfg, sizes, caps) + rule_file_size(cfg, sizes, limits)
+    limits = {p: caps.get("file:" + p, limit) for group in sizes.values() for p in group}
+    out = rule_budget(cfg, sizes, caps, per_line) + rule_file_size(cfg, sizes, limits, per_line)
     if base is not None:
-        out = rule_grants_log(base_log, log) + rule_unpaid_raise(
-            cfg, base, new_grants) + out
+        out = rule_grants_log(base_log, log) + rule_unpaid_raise(cfg, base, new_grants) + out
     return out
 
 
@@ -201,3 +257,7 @@ def n(value: int) -> str:
 
 def lines(k: int) -> str:
     return "%s line%s" % (n(k), "" if k == 1 else "s")
+
+
+def amount(k: int, unit: str) -> str:
+    return "%s %s%s" % (n(k), unit[:-1], "" if k == 1 else "s")

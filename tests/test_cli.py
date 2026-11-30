@@ -17,14 +17,19 @@ def run(repo, *args):
 
 
 def test_init_records_totals_and_oversized_files(repo, capsys):
-    repo.write("src/pkg/big.py", funcs(300))   # 600 lines
-    repo.write("testing/python/fixtures.py", funcs(10))   # pytest's layout: tests
+    repo.write("src/pkg/big.py", funcs(300))  # 600 lines
+    repo.write("testing/python/fixtures.py", funcs(10))  # pytest's layout: tests
     assert run(repo, "init") == 0 and "configured union merge" in capsys.readouterr().out
     assert repo.read(".gitattributes") == f"{config.GRANTS} merge=union\n"
     cfg = json.loads(repo.read(config.CONFIG))
-    assert cfg["ceilings"] == {"source": 701, "tests": 30} and cfg["file_ceilings"] == {"src/pkg/big.py": 600}
+    assert cfg["ceilings"] == {"source": 701, "tests": 30} and cfg["file_ceilings"] == {
+        "src/pkg/big.py": 600
+    }
     assert run(repo, "init") == 2 and run(repo, "init", "--force", "--slack", "5") == 0
-    assert "configured union merge" not in capsys.readouterr().out and json.loads(repo.read(config.CONFIG))["ceilings"]["source"] == 706
+    assert (
+        "configured union merge" not in capsys.readouterr().out
+        and json.loads(repo.read(config.CONFIG))["ceilings"]["source"] == 706
+    )
 
 
 def test_check_exit_codes_and_message(repo, capsys, monkeypatch):
@@ -35,19 +40,24 @@ def test_check_exit_codes_and_message(repo, capsys, monkeypatch):
     repo.append("src/util.py", "Y = 2\nZ = 3\n")
     assert run(repo, "check") == 1
     out = capsys.readouterr().out
-    assert out.startswith("ratchet: refused -- source grew 2 lines past its "
-                          "limit (103 / 101)\n\n  src/util.py  +2\n")
+    assert out.startswith(
+        "ratchet: refused -- source grew 2 lines past its limit (103 / 101)\n\n  src/util.py  +2\n"
+    )
     assert "1. remove 2 lines of code" in out and "agents must ask" in out
     grant = 'ratchet grant +2 --group source --reason "why"\n'
-    assert grant in out and "Stop here" not in out   # no agent rules for humans
-    monkeypatch.setenv("GIT_INDEX_FILE", "x")   # git sets it in pre-commit
+    assert grant in out and "Stop here" not in out  # no agent rules for humans
+    monkeypatch.setenv("GIT_INDEX_FILE", "x")  # git sets it in pre-commit
     monkeypatch.setenv("CLAUDECODE", "1")
     assert run(repo, "check") == 1
     out = capsys.readouterr().out
-    assert out.startswith("ratchet: commit blocked -- source grew 2 lines past") \
-        and "Do not edit .ratchet.json" in out and "never run this yourself" in out
-    assert out.endswith("report these numbers to a human instead of cutting "
-                        "more and resubmitting.\n")
+    assert (
+        out.startswith("ratchet: commit blocked -- source grew 2 lines past")
+        and "Do not edit .ratchet.json" in out
+        and "never run this yourself" in out
+    )
+    assert out.endswith(
+        "report these numbers to a human instead of cutting more and resubmitting.\n"
+    )
     monkeypatch.setenv("RATCHET_AGENT", "0")
     assert run(repo, "check") == 1 and "Stop here" not in capsys.readouterr().out
 
@@ -59,8 +69,11 @@ def test_check_json(repo, capsys):
     capsys.readouterr()
     assert run(repo, "check", "--json") == 1
     data = json.loads(capsys.readouterr().out)
-    assert (data["ok"], data["violations"][0]["kind"], data["violations"][0]["over"]
-            ) == (False, "budget", 1)
+    assert (data["ok"], data["violations"][0]["kind"], data["violations"][0]["over"]) == (
+        False,
+        "budget",
+        1,
+    )
     assert data["grew"]["source"] == [{"path": "src/new.py", "lines": 1}]
 
 
@@ -71,22 +84,25 @@ def test_split_suggests_seams(repo, capsys):
     run(repo, "grant", "+2", "--reason", "r", "--by", "h")
     assert run(repo, "check") == 1
     out = capsys.readouterr().out
-    assert "src/app.py is 2 lines past its limit (102 / 100)" in out and "seams near the middle: line" in out
+    assert (
+        "src/app.py is 2 lines past its limit (102 / 100)" in out
+        and "seams near the middle: line" in out
+    )
 
 
 def test_shrink_passes_and_tighten_banks_it(repo, capsys):
     run(repo, "init")
     repo.commit()
-    repo.write("src/app.py", funcs(40))   # -20 lines
+    repo.write("src/app.py", funcs(40))  # -20 lines
     assert run(repo, "check") == 0
     assert "ratchet tighten" in capsys.readouterr().out
-    assert run(repo, "init", "--force") == 2   # never re-baseline a dirty tree
+    assert run(repo, "init", "--force") == 2  # never re-baseline a dirty tree
     assert "edit .ratchet.json and run `ratchet tighten`" in capsys.readouterr().err
     assert run(repo, "tighten", "--dry-run") == 0
     assert json.loads(repo.read(config.CONFIG))["ceilings"]["source"] == 101
     assert run(repo, "tighten") == 0
     assert json.loads(repo.read(config.CONFIG))["ceilings"]["source"] == 81
-    repo.write("src/app.py", funcs(45))   # regrowing past the new floor
+    repo.write("src/app.py", funcs(45))  # regrowing past the new floor
     assert run(repo, "check") == 1
 
 
@@ -95,15 +111,13 @@ def test_grant_is_logged_and_lets_growth_through(repo, capsys):
     base = repo.commit()
     repo.write("src/feature.py", funcs(10))
     assert run(repo, "check") == 1
-    assert run(repo, "grant", "+20", "--reason", "new export feature",
-               "--by", "alice") == 0
+    assert run(repo, "grant", "+20", "--reason", "new export feature", "--by", "alice") == 0
     log = config.load_grants(repo.path)
     assert len(log) == 1 and log[0]["target"] == "source" and log[0]["by"] == "alice"
     assert (log[0]["lines"], log[0]["before"], log[0]["after"]) == (20, 101, 121)
     assert run(repo, "check") == 0
     assert run(repo, "check", "--base", base) == 0
-    run(repo, "grant", "+5", "--file", "src/feature.py", "--reason", "x",
-        "--by", "bob")
+    run(repo, "grant", "+5", "--file", "src/feature.py", "--reason", "x", "--by", "bob")
     assert len(config.load_grants(repo.path)) == 2
 
 
@@ -127,9 +141,9 @@ def test_base_catches_hand_edited_config(repo, capsys):
     cfg = json.loads(repo.read(config.CONFIG))
     cfg["ceilings"]["source"] += 50
     repo.write(config.CONFIG, json.dumps(cfg))
-    assert run(repo, "check") == 0          # locally the edit "works"...
+    assert run(repo, "check") == 0  # locally the edit "works"...
     capsys.readouterr()
-    assert run(repo, "check", "--base", base) == 1   # ...review does not
+    assert run(repo, "check", "--base", base) == 1  # ...review does not
     assert "source limit was raised to 151" in capsys.readouterr().out
 
 
@@ -143,7 +157,7 @@ def test_base_catches_rewritten_grants_log(repo, capsys):
 
 
 def test_errors_exit_2(repo, capsys):
-    assert run(repo, "check") == 2       # no config yet
+    assert run(repo, "check") == 2  # no config yet
     assert "ratchet init" in capsys.readouterr().err
     run(repo, "init")
     repo.commit()
@@ -168,8 +182,7 @@ def test_hook_mode_blocks_with_exit_2_then_lets_go(repo):
     first = subprocess.run(hook, input="{}", capture_output=True, text=True)
     assert first.returncode == 2 and first.stdout == ""
     assert first.stderr.rstrip().endswith("cutting more and resubmitting.")
-    again = subprocess.run(hook, input='{"stop_hook_active": true}',
-                           capture_output=True, text=True)
+    again = subprocess.run(hook, input='{"stop_hook_active": true}', capture_output=True, text=True)
     assert again.returncode == 0
     repo.write("src/new.py", "")
     assert subprocess.run(hook, input=b"{}", capture_output=True).returncode == 0
@@ -183,9 +196,11 @@ def test_budget_shows_totals_remaining_and_is_always_ok(repo, capsys):
     assert "source 101/101 (0 left)" in out and "tests 10/10 (0 left)" in out
     assert run(repo, "budget", "--json") == 0
     data = json.loads(capsys.readouterr().out)
-    assert data["groups"]["source"] == {"lines": 101, "ceiling": 101, "remaining": 0} \
+    assert (
+        data["groups"]["source"] == {"lines": 101, "ceiling": 101, "remaining": 0}
         and data["over"] == {}
-    repo.append("src/util.py", "Y = 2\n")   # over budget: still a report, not a gate
+    )
+    repo.append("src/util.py", "Y = 2\n")  # over budget: still a report, not a gate
     assert run(repo, "budget") == 0
     assert "source 102/101 (-1 left)" in capsys.readouterr().out
 
@@ -218,7 +233,11 @@ def test_badge_writes_shields_json_and_prints_markdown(repo, capsys):
     run(repo, "init")
     run(repo, "badge")
     assert json.loads(repo.read(".ratchet/badge.json")) == {
-        "schemaVersion": 1, "label": "code size", "color": "blue", "message": "1,301 lines"}
+        "schemaVersion": 1,
+        "label": "code size",
+        "color": "blue",
+        "message": "1,301 lines",
+    }
     assert run(repo, "badge", "--out", "x/b.json") == 0 and "1,301" in repo.read("x/b.json")
     repo.git("remote", "add", "origin", "git@github.com:me/proj.git")
     assert run(repo, "badge", "--print-markdown") == 0
