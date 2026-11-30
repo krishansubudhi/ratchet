@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import subprocess
@@ -78,32 +79,108 @@ def list_files(root: str) -> list[str]:
     return sorted(found)
 
 
-TOKEN = re.compile(r"\w+|[^\w\s]")
-TRAILING_COMMA = re.compile(r",(?=\s*[\)\]\}])")
+HASH = {".py", ".pyi", ".sh", ".bash", ".zsh", ".rb", ".r", ".jl", ".ex", ".exs",
+        ".nim", ".ps1"}
+SLASH = {".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".go", ".rs", ".java", ".kt",
+         ".kts", ".scala", ".php", ".cs", ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp",
+         ".hh", ".m", ".mm", ".swift", ".dart", ".zig", ".vue", ".svelte", ".css"}
+DASH = {".sql", ".lua", ".hs"}
+LIFETIME = re.compile(r"'\w+(?![\w'])")   # Rust 'a: not a char literal
+QUOTES = ("'", '"', "`", "'''", '"""')
+PREFIXES = {"f", "r", "b", "u", "rb", "br", "fr", "rf"}
+WORD = re.compile(r"\w+")
+TRAILING_COMMA = re.compile(r",\s*[\)\]\}]")
 
 
-def count_tokens(text: str) -> int:
-    """One rule for every language: a word, identifier or number is 1, each
-    punctuation char is 1, whitespace is free. So layout is free and comments
-    and strings cost their words; a trailing comma before a closer is free
-    because formatters add it."""
-    return len(TOKEN.findall(text)) - len(TRAILING_COMMA.findall(text))
+def _prose(text: str) -> int:
+    """Strings and comments cost their characters / 5 (min 1), so a base64
+    blob costs what it weighs and a long word costs more than a short one."""
+    return max(1, math.ceil(len(text.strip()) / 5))
 
 
-def count_text(data: bytes, unit: str = "lines") -> int:
+def _close(text: str, i: int, q: str) -> int:
+    """Index past the quote `q` closing a literal whose body starts at i, or
+    -1: '...' and "..." must close on their line."""
+    while i < len(text):
+        if text[i] == "\\":
+            i += 2
+        elif text.startswith(q, i):
+            return i + len(q)
+        elif text[i] == "\n" and len(q) == 1 and q != "`":
+            return -1
+        else:
+            i += 1
+    return -1
+
+
+def _string(body: str, ext: str, opener: str) -> int:
+    """Literal text by _prose, interpolations (`opener`...}) as code."""
+    lit, code, i = [], 0, 0
+    while i < len(body):
+        if opener == "{" and body[i:i + 2] in ("{{", "}}"):
+            lit.append(body[i])
+            i += 2
+        elif opener and body.startswith(opener, i):
+            depth, j = 1, i + len(opener)
+            while j < len(body) and depth:
+                depth += {"{": 1, "}": -1}.get(body[j], 0)
+                j += 1
+            code += count_tokens(body[i + len(opener):j - (depth == 0)], ext)
+            i = j
+        else:
+            lit.append(body[i])
+            i += 1
+    return _prose("".join(lit)) + code
+
+
+def count_tokens(text: str, ext: str = "") -> int:
+    """A small lexer for every language. Strings and comments cost chars/5,
+    interpolations inside them are code; in code a word, identifier or number
+    is 1 and each punctuation char is 1. Whitespace is free, and so is a
+    trailing comma before a closer, because formatters add it."""
+    marks = (("#",) if ext in HASH else ("//", "/*") if ext in SLASH
+             else ("--",) if ext in DASH else ())
+    n, i = 0, 0
+    while i < len(text):
+        mark = next((m for m in marks if text.startswith(m, i)), "")
+        word = WORD.match(text, i)
+        pre = word.group() if word and word.group().lower() in PREFIXES else ""
+        k = i + len(pre)
+        q = text[k:k + 3] if text[k:k + 3] in ('"""', "'''") else text[k:k + 1]
+        end = _close(text, k + len(q), q) if q in QUOTES else -1
+        if end > 0 and q == "'" and ext == ".rs" and LIFETIME.match(text, k):
+            end = -1
+        if text[i].isspace():
+            i += 1
+        elif mark:
+            stop = "*/" if mark == "/*" else "\n"
+            j = text.find(stop, i + len(mark))
+            j = len(text) if j < 0 else j
+            n, i = n + _prose(text[i + len(mark):j]), j + len(stop)
+        elif end > 0:
+            opener = "{" if "f" in pre.lower() else "${" if q == "`" else ""
+            n, i = n + _string(text[k + len(q):end - len(q)], ext, opener), end
+        elif word:
+            n, i = n + 1, word.end()
+        else:
+            n, i = n + (not TRAILING_COMMA.match(text, i)), i + 1
+    return n
+
+
+def count_text(data: bytes, unit: str = "lines", ext: str = "") -> int:
     """Non-blank lines (blank ones are free) or tokens; binary counts zero."""
     if b"\0" in data[:8192]:
         return 0
     text = data.decode("utf-8", "replace")
     if unit == "tokens":
-        return count_tokens(text)
+        return count_tokens(text, ext)
     return sum(1 for line in text.splitlines() if line.strip())
 
 
 def count_file(root: str, path: str, unit: str = "lines") -> int:
     try:
         with open(os.path.join(root, path), "rb") as fh:
-            return count_text(fh.read(), unit)
+            return count_text(fh.read(), unit, os.path.splitext(path)[1].lower())
     except OSError:
         return 0
 
@@ -143,7 +220,8 @@ def changed_since(root: str, ref: str, unit: str = "lines") -> dict[str, int]:
     names += git(root, "ls-files", "-z", "--others", "--exclude-standard").split("\0")
     out = {}
     for path in {n for n in names if n}:
-        out[path] = count_text(show(root, ref, path) or b"", unit)
+        out[path] = count_text(show(root, ref, path) or b"", unit,
+                               os.path.splitext(path)[1].lower())
     return out
 
 
@@ -184,7 +262,7 @@ def best_seams(text: str, limit: int = 3) -> list[tuple[int, str]]:
     return sorted(sorted(found, key=lambda s: abs(s[0] - middle))[:limit])
 
 
-def seam_sizes(text: str, unit: str) -> dict[str, int]:
+def seam_sizes(text: str, unit: str, ext: str = "") -> dict[str, int]:
     """label -> size of each top-level definition, cut at the seams; lines
     before the first one are "(top)"."""
     lines = text.splitlines(keepends=True)
@@ -192,5 +270,5 @@ def seam_sizes(text: str, unit: str) -> dict[str, int]:
     out: dict[str, int] = {}
     for (start, label), (end, _) in zip(cuts, cuts[1:] + [(len(lines) + 1, "")]):
         part = "".join(lines[start - 1:end - 1]).encode()
-        out[label] = out.get(label, 0) + count_text(part, unit)
+        out[label] = out.get(label, 0) + count_text(part, unit, ext)
     return out

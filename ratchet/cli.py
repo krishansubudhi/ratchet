@@ -87,12 +87,14 @@ def agent_mode(hook: bool = False) -> bool:
 
 def _seam_growth(root: str, ref: str, path: str, unit: str) -> list[tuple[str, int]]:
     """The top 3 definitions in `path` that grew since `ref`."""
+    ext = os.path.splitext(path)[1].lower()
     try:
         with open(os.path.join(root, path), encoding="utf-8", errors="replace") as fh:
-            now = measure.seam_sizes(fh.read(), unit)
+            now = measure.seam_sizes(fh.read(), unit, ext)
     except OSError:
         return []
-    was = measure.seam_sizes((measure.show(root, ref, path) or b"").decode("utf-8", "replace"), unit)
+    old = (measure.show(root, ref, path) or b"").decode("utf-8", "replace")
+    was = measure.seam_sizes(old, unit, ext)
     grew = [(k, v - was.get(k, 0)) for k, v in now.items() if v > was.get(k, 0)]
     return sorted(grew, key=lambda x: -x[1])[:3]
 
