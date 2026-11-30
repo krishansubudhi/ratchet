@@ -16,8 +16,9 @@ class Repo:
             self.git("config", *kv.split("="))
 
     def git(self, *args):
-        return subprocess.run(["git", "-C", self.path, *args], check=True,
-                              capture_output=True, text=True).stdout
+        return subprocess.run(
+            ["git", "-C", self.path, *args], check=True, capture_output=True, text=True
+        ).stdout
 
     def write(self, rel, text):
         full = os.path.join(self.path, rel)
@@ -40,16 +41,15 @@ class Repo:
 
 
 def funcs(count, prefix="f"):
-    return "".join("def %s%d():\n    return %d\n\n" % (prefix, i, i)
-                   for i in range(count))
+    return "".join("def %s%d():\n    return %d\n\n" % (prefix, i, i) for i in range(count))
 
 
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     [monkeypatch.delenv(v, raising=False) for v in ("RATCHET_AGENT", "GIT_INDEX_FILE", *AGENT_ENV)]
     r = Repo(tmp_path)
-    r.write("src/app.py", funcs(50))           # 100 lines
-    r.write("src/util.py", "X = 1\n")          # 1 line
+    r.write("src/app.py", funcs(50))  # 100 lines
+    r.write("src/util.py", "X = 1\n")  # 1 line
     r.write("tests/test_app.py", funcs(5, "test_"))  # 10 lines
     r.write("README.md", "docs do not count\n")
     return r

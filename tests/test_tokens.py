@@ -45,13 +45,14 @@ def test_corpus_pairs_are_consistent():
     assert len(pairs) == 4
     for a, b in pairs:
         diff = by_name[a]["tokens"] - by_name[b]["tokens"]
-        assert count_tokens(by_name[a]["code"], ".py") - count_tokens(
-            by_name[b]["code"], ".py") == diff
+        assert (
+            count_tokens(by_name[a]["code"], ".py") - count_tokens(by_name[b]["code"], ".py")
+            == diff
+        )
 
 
 def test_seam_sizes():
-    assert seam_sizes("import os\ndef f():\n    return 1\n", "tokens") == {
-        "(top)": 2, "def f": 7}
+    assert seam_sizes("import os\ndef f():\n    return 1\n", "tokens") == {"(top)": 2, "def f": 7}
 
 
 def test_budget_breach_in_tokens(repo, capsys):

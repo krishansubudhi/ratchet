@@ -41,17 +41,23 @@ def parse(text: str, where: str = CONFIG) -> dict[str, Any]:
     except json.JSONDecodeError as exc:
         raise ConfigError("%s is not valid JSON: %s" % (where, exc)) from exc
     if not isinstance(cfg, dict) or not isinstance(cfg.get("groups"), dict):
-        raise ConfigError("%s has no \"groups\" table" % where)
-    for key, val in (("max_file_lines", DEFAULT_MAX_FILE_LINES), ("slack", 0),
-                     ("ceilings", {}), ("file_ceilings", {}), ("unit", "lines")):
+        raise ConfigError('%s has no "groups" table' % where)
+    for key, val in (
+        ("max_file_lines", DEFAULT_MAX_FILE_LINES),
+        ("slack", 0),
+        ("ceilings", {}),
+        ("file_ceilings", {}),
+        ("unit", "lines"),
+    ):
         cfg.setdefault(key, val)
     if cfg["unit"] not in UNITS:
-        raise ConfigError("%s: \"unit\" is %r; use \"lines\" or \"tokens\"" % (
-            where, cfg["unit"]))
+        raise ConfigError('%s: "unit" is %r; use "lines" or "tokens"' % (where, cfg["unit"]))
     for group in cfg["groups"]:
         if group not in cfg["ceilings"]:
-            raise ConfigError("%s: group %r has no ceiling; add one in .ratchet.json "
-                              "(a human decision), or remove the group" % (where, group))
+            raise ConfigError(
+                "%s: group %r has no ceiling; add one in .ratchet.json "
+                "(a human decision), or remove the group" % (where, group)
+            )
     return cfg
 
 
@@ -73,18 +79,16 @@ def save(root: str, cfg: dict[str, Any]) -> None:
 def default_groups(paths: list[str]) -> dict[str, dict[str, list[str]]]:
     """Source is every non-test code file; tests sit in the usual test
     locations. Only extensions present are listed, so data and docs never count."""
-    exts = sorted({os.path.splitext(p)[1].lower() for p in paths}
-                  & measure.CODE_EXTS) or [".py"]
+    exts = sorted({os.path.splitext(p)[1].lower() for p in paths} & measure.CODE_EXTS) or [".py"]
     return {
-        "source": {"include": ["**"], "exclude": list(measure.TEST_GLOBS),
-                   "extensions": exts},
-        "tests": {"include": list(measure.TEST_GLOBS), "exclude": [],
-                  "extensions": exts},
+        "source": {"include": ["**"], "exclude": list(measure.TEST_GLOBS), "extensions": exts},
+        "tests": {"include": list(measure.TEST_GLOBS), "exclude": [], "extensions": exts},
     }
 
 
-def scaffold(root: str, max_file_lines: int | None, slack: int,
-             unit: str = "lines") -> dict[str, Any]:
+def scaffold(
+    root: str, max_file_lines: int | None, slack: int, unit: str = "lines"
+) -> dict[str, Any]:
     """Ceilings at today's totals plus slack; files already over the per-file
     limit are recorded at their size: they may shrink, never grow. With no
     per-file limit given, tokens mode scales the 400-line default by the
@@ -96,7 +100,9 @@ def scaffold(root: str, max_file_lines: int | None, slack: int,
         if unit == "tokens":
             lines = sum(sum(f.values()) for f in measure.measure(root, groups, "lines").values())
             per_line = sum(sum(f.values()) for f in sizes.values()) / lines if lines else 10.0
-        max_file_lines = max(DEFAULT_MAX_FILE_LINES, int(round(DEFAULT_MAX_FILE_LINES * per_line, -2)))
+        max_file_lines = max(
+            DEFAULT_MAX_FILE_LINES, int(round(DEFAULT_MAX_FILE_LINES * per_line, -2))
+        )
     return {
         "version": VERSION,
         **({"unit": unit} if unit != "lines" else {}),
@@ -104,8 +110,9 @@ def scaffold(root: str, max_file_lines: int | None, slack: int,
         "slack": slack,
         "groups": groups,
         "ceilings": {g: sum(files.values()) + slack for g, files in sizes.items()},
-        "file_ceilings": {p: n for files in sizes.values()
-                          for p, n in files.items() if n > max_file_lines},
+        "file_ceilings": {
+            p: n for files in sizes.values() for p, n in files.items() if n > max_file_lines
+        },
     }
 
 
