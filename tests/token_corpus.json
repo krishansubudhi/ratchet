@@ -1,0 +1,164 @@
+[
+ {
+  "name": "base64 blob string",
+  "ext": ".py",
+  "code": "KEY = \"QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVo0MTIz\"\n",
+  "tokens": 10
+ },
+ {
+  "name": "underscore_joined string",
+  "ext": ".py",
+  "code": "name = \"user_account_settings\"\n",
+  "tokens": 7
+ },
+ {
+  "name": "empty string",
+  "ext": ".py",
+  "code": "s = \"\"\n",
+  "tokens": 3
+ },
+ {
+  "name": "raw bytes prefix",
+  "ext": ".py",
+  "code": "p = rb\"\\d+\"\n",
+  "tokens": 3
+ },
+ {
+  "name": "three word comment",
+  "ext": ".py",
+  "code": "# three word comment\n",
+  "tokens": 4
+ },
+ {
+  "name": "python floor division is not a comment",
+  "ext": ".py",
+  "code": "a // b\n",
+  "tokens": 4
+ },
+ {
+  "name": "css hash is not a comment",
+  "ext": ".css",
+  "code": "color: #fff;\n",
+  "tokens": 5
+ },
+ {
+  "name": "docstring",
+  "ext": ".py",
+  "code": "def f():\n    \"\"\"Return the answer.\"\"\"\n    return 42\n",
+  "tokens": 11
+ },
+ {
+  "name": "f-string interpolation",
+  "ext": ".py",
+  "code": "msg = f\"hello {name}!\"\n",
+  "tokens": 5
+ },
+ {
+  "name": "f-string doubled braces",
+  "ext": ".py",
+  "code": "s = f\"{{x}} {y}\"\n",
+  "tokens": 4
+ },
+ {
+  "name": "ts template literal",
+  "ext": ".ts",
+  "code": "const s = `sum: ${a + b}`;\n",
+  "tokens": 8
+ },
+ {
+  "name": "js line comment",
+  "ext": ".js",
+  "code": "x = 1; // set x to one\n",
+  "tokens": 7
+ },
+ {
+  "name": "js block comment",
+  "ext": ".js",
+  "code": "/* a block comment here */ y()\n",
+  "tokens": 7
+ },
+ {
+  "name": "sql comment",
+  "ext": ".sql",
+  "code": "SELECT 1 -- pick one\n",
+  "tokens": 4
+ },
+ {
+  "name": "rust lifetimes",
+  "ext": ".rs",
+  "code": "fn f<'a>(x: &'a str)\n",
+  "tokens": 14
+ },
+ {
+  "name": "rust char literal",
+  "ext": ".rs",
+  "code": "let c = 'x';\n",
+  "tokens": 5
+ },
+ {
+  "name": "apostrophe in prose",
+  "ext": ".md",
+  "code": "don't stop\n",
+  "tokens": 4
+ },
+ {
+  "name": "call multi-line",
+  "ext": ".py",
+  "code": "f(\n    a,\n    b,\n)\n",
+  "tokens": 6
+ },
+ {
+  "name": "call one-line trailing comma",
+  "ext": ".py",
+  "code": "f(a, b,)\n",
+  "tokens": 6
+ },
+ {
+  "name": "walrus packed",
+  "ext": ".py",
+  "code": "if (n := len(xs)) > 10:\n    print(n)\n",
+  "tokens": 17
+ },
+ {
+  "name": "walrus unpacked",
+  "ext": ".py",
+  "code": "n = len(xs)\nif n > 10:\n    print(n)\n",
+  "tokens": 15
+ },
+ {
+  "name": "nested ternary packed",
+  "ext": ".py",
+  "code": "x = a if c else b if d else e\n",
+  "tokens": 11
+ },
+ {
+  "name": "nested ternary unpacked",
+  "ext": ".py",
+  "code": "if c:\n    x = a\nelif d:\n    x = b\nelse:\n    x = e\n",
+  "tokens": 17
+ },
+ {
+  "name": "comprehension packed",
+  "ext": ".py",
+  "code": "ys = [f(x) for x in xs if x]\n",
+  "tokens": 14
+ },
+ {
+  "name": "loop unpacked",
+  "ext": ".py",
+  "code": "ys = []\nfor x in xs:\n    if x:\n        ys.append(f(x))\n",
+  "tokens": 21
+ },
+ {
+  "name": "semicolon packed",
+  "ext": ".py",
+  "code": "a = 1; b = 2; c = 3\n",
+  "tokens": 11
+ },
+ {
+  "name": "semicolon unpacked",
+  "ext": ".py",
+  "code": "a = 1\nb = 2\nc = 3\n",
+  "tokens": 9
+ }
+]

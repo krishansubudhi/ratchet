@@ -40,12 +40,18 @@ full set of test globs listed in [How it works](how-it-works.md#what-it-counts)
 `ratchet init --max-file-lines 300 --slack 50` sets both at creation.
 
 `"unit"` is what every cap counts: `"lines"` (the default: non-blank lines)
-or `"tokens"`, set with `ratchet init --unit tokens`. A token is a word,
-identifier or number, or a single punctuation character; whitespace is free.
-It is one rule for every language, so layout costs nothing and comments and
-strings cost their words. A trailing comma before `)`, `]` or `}` is free,
-since formatters add it. Ceilings, `max_file_lines`, `file_ceilings` and
-grants are all in the chosen unit.
+or `"tokens"`, set with `ratchet init --unit tokens`. Tokens come from one
+small lexer for every language. A string literal or a comment costs
+ceil(characters / 5) of its text (stripped, at least 1 each), so a base64
+blob costs what it weighs. Interpolations count as code: `{...}` in an
+f-string (`{{` and `}}` are literal) and `${...}` in a backtick string.
+Comment syntax follows the file extension: `#` for Python, shell, Ruby and
+friends; `//` and `/* */` for C-family languages, JS/TS, Go, Rust and CSS;
+`--` for SQL, Lua and Haskell. Everything else is lexical: a word,
+identifier or number is 1 token, each punctuation character is 1, and
+whitespace is free, so layout costs nothing. A trailing comma before `)`,
+`]` or `}` is free, since formatters add it. Ceilings, `max_file_lines`,
+`file_ceilings` and grants are all in the chosen unit.
 
 Don't edit `ceilings` or `file_ceilings` by hand to raise them: use
 `ratchet grant` (see [How grants work](how-it-works.md#how-grants-work)).

@@ -3,10 +3,17 @@
 """Token mode: one language-agnostic counter, refusals in tokens."""
 
 import json
+import os
+
+import pytest
 
 from ratchet import config
 from ratchet.cli import main
 from ratchet.measure import count_text, count_tokens, seam_sizes
+
+
+with open(os.path.join(os.path.dirname(__file__), "token_corpus.json")) as fh:
+    CORPUS = json.load(fh)
 
 
 def run(repo, *args):
@@ -16,13 +23,30 @@ def run(repo, *args):
 def test_layout_is_free():
     assert count_tokens("f(\n    a,\n    b,\n)\n") == count_tokens("f(a, b)\n") == 6
     assert count_tokens("x = 1\n\n\n\ny = 2\n") == 6
-    assert count_tokens("# three word comment") == 4
+    assert count_tokens("# three word comment", ".py") == 4
     assert count_text(b"a\0b", "tokens") == 0
 
 
 def test_other_languages():
     assert count_tokens("const x = foo(a, b);\n") == 10
     assert count_tokens("func add(a int, b int) int {\n\treturn a + b\n}\n") == 16
+
+
+@pytest.mark.parametrize("case", CORPUS, ids=[c["name"] for c in CORPUS])
+def test_corpus(case):
+    assert count_tokens(case["code"], case["ext"]) == case["tokens"]
+
+
+def test_corpus_pairs_are_consistent():
+    by_name = {c["name"]: c for c in CORPUS}
+    pairs = [(n, n.replace(" packed", " unpacked")) for n in by_name if n.endswith(" packed")]
+    pairs += [("comprehension packed", "loop unpacked")]
+    pairs = [(a, b) for a, b in pairs if b in by_name]
+    assert len(pairs) == 4
+    for a, b in pairs:
+        diff = by_name[a]["tokens"] - by_name[b]["tokens"]
+        assert count_tokens(by_name[a]["code"], ".py") - count_tokens(
+            by_name[b]["code"], ".py") == diff
 
 
 def test_seam_sizes():
