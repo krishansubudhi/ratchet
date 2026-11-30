@@ -41,36 +41,48 @@ def totals(sizes: Sizes) -> dict[str, int]:
 
 
 def rule_budget(cfg: Mapping[str, Any], sizes: Sizes,
-                ceilings: Mapping[str, int] | None = None) -> list[Violation]:
+                ceilings: Mapping[str, int] | None = None,
+                per_line: float | None = None) -> list[Violation]:
     caps = ceilings or cfg["ceilings"]
+    unit = cfg.get("unit", "lines")
     out = []
     for group, total in totals(sizes).items():
         cap = int(caps.get(group, cfg["ceilings"][group]))
         if total <= cap:
             continue
+        fix = "remove %s of code (dead code, duplicates)" % amount(total - cap, unit)
+        if unit == "tokens" and per_line:
+            fix = ("remove %s of code (~%s at this repo's %.1f tokens/line; "
+                   "dead code, duplicates)" % (amount(total - cap, unit), lines(
+                       round((total - cap) / per_line)), per_line))
         out.append(Violation(
             "budget", group, total, cap,
             "%s grew %s past its limit (%s / %s)" % (
-                group, lines(total - cap), n(total), n(cap)),
-            "remove %s of code (dead code, duplicates)" % lines(total - cap)))
+                group, amount(total - cap, unit), n(total), n(cap)), fix))
     return out
 
 
 def rule_file_size(cfg: Mapping[str, Any], sizes: Sizes,
-                   limits: Mapping[str, int] | None = None) -> list[Violation]:
+                   limits: Mapping[str, int] | None = None,
+                   per_line: float | None = None) -> list[Violation]:
+    unit = cfg.get("unit", "lines")
     out = []
     for files in sizes.values():
         for path, size in sorted(files.items()):
             cap = int((limits or {}).get(path, file_limit(cfg, path)))
             if size <= cap:
                 continue
+            approx = " (~%s)" % lines(round(size / per_line)) \
+                if unit == "tokens" and per_line else ""
             out.append(Violation(
                 "file-size", "file:" + path, size, cap,
-                "%s is %s past its %s (%s / %s)" % (
-                    path, lines(size - cap), "recorded size" if
-                    path in cfg["file_ceilings"] else "limit", n(size), n(cap)),
+                "%s is %s past its %s (%s / %s)%s" % (
+                    path, amount(size - cap, unit), "recorded size" if
+                    path in cfg["file_ceilings"] else "limit", n(size), n(cap),
+                    approx),
                 "split it at a seam: move a cohesive group of definitions "
-                "into a new file, each under %s" % lines(cfg["max_file_lines"])))
+                "into a new file, each under %s" % amount(
+                    cfg["max_file_lines"], unit)))
     return out
 
 
@@ -158,13 +170,15 @@ def effective(cfg: Mapping[str, Any], base: Mapping[str, Any] | None,
 def check(cfg: Mapping[str, Any], sizes: Sizes,
           base: Mapping[str, Any] | None = None,
           base_log: Sequence[Mapping[str, Any]] = (),
-          log: Sequence[Mapping[str, Any]] = ()) -> list[Violation]:
+          log: Sequence[Mapping[str, Any]] = (),
+          per_line: float | None = None) -> list[Violation]:
     new_grants = list(log[len(base_log):]) if base is not None else []
     caps = effective(cfg, base, new_grants)
     limit = caps["max_file_lines"]
     limits = {p: caps.get("file:" + p, limit)
               for group in sizes.values() for p in group}
-    out = rule_budget(cfg, sizes, caps) + rule_file_size(cfg, sizes, limits)
+    out = rule_budget(cfg, sizes, caps, per_line) + rule_file_size(
+        cfg, sizes, limits, per_line)
     if base is not None:
         out = rule_grants_log(base_log, log) + rule_unpaid_raise(
             cfg, base, new_grants) + out
@@ -201,3 +215,7 @@ def n(value: int) -> str:
 
 def lines(k: int) -> str:
     return "%s line%s" % (n(k), "" if k == 1 else "s")
+
+
+def amount(k: int, unit: str) -> str:
+    return "%s %s%s" % (n(k), unit[:-1], "" if k == 1 else "s")

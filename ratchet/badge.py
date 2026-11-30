@@ -19,9 +19,9 @@ URL = ("[![code size](https://img.shields.io/endpoint?url=https://raw."
 
 def payload(root: str, cfg: dict) -> dict:
     group = "source" if "source" in cfg["groups"] else next(iter(cfg["groups"]))
-    lines = rules.totals(measure.measure(root, cfg["groups"]))[group]
+    size = rules.totals(measure.measure(root, cfg["groups"], cfg["unit"]))[group]
     return {"schemaVersion": 1, "label": "code size", "color": "blue",
-            "message": "%s lines" % n(lines)}
+            "message": "%s %s" % (n(size), cfg["unit"])}
 
 
 def cmd_badge(root: str, args: argparse.Namespace) -> int:

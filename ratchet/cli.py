@@ -33,7 +33,7 @@ def cmd_init(root: str, args: argparse.Namespace) -> int:
     if exists and not args.force:
         print("%s already exists; use --force to rewrite it" % config.CONFIG, file=sys.stderr)
         return ERROR
-    cfg = config.scaffold(root, args.max_file_lines, args.slack)
+    cfg = config.scaffold(root, args.max_file_lines, args.slack, args.unit)
     ref = _default_ref(root) if exists else None
     if ref and measure.classify(measure.changed_since(root, ref), cfg["groups"]):
         print("ratchet: uncommitted changes would be baked into the new ceilings; commit or stash them first. To change groups/excludes, edit %s and run `ratchet tighten`." % config.CONFIG, file=sys.stderr)
@@ -42,18 +42,18 @@ def cmd_init(root: str, args: argparse.Namespace) -> int:
     _union_merge(root)
     print("wrote %s" % config.CONFIG)
     for group, cap in cfg["ceilings"].items():
-        print("  %-8s ceiling %s lines" % (group, n(cap)))
-    print("  per-file limit %s lines, %d file(s) already over it recorded at their size" % (n(cfg["max_file_lines"]), len(cfg["file_ceilings"])))
+        print("  %-8s ceiling %s %s" % (group, n(cap), args.unit))
+    print("  per-file limit %s %s, %d file(s) already over it recorded at their size" % (n(cfg["max_file_lines"]), args.unit, len(cfg["file_ceilings"])))
     print("next: commit %s, then run `ratchet check` before every commit" % config.CONFIG)
     return OK
 
 
-def _grew(root: str, ref: str | None, sizes: dict[str, dict[str, int]]) -> dict[str, list[tuple[str, int]]]:
-    """group -> [(path, +lines)], biggest first, against `ref`."""
+def _grew(root: str, ref: str | None, sizes: dict[str, dict[str, int]], unit: str = "lines") -> dict[str, list[tuple[str, int]]]:
+    """group -> [(path, +size)], biggest first, against `ref`."""
     if ref is None:
         return {}
     try:
-        before = measure.changed_since(root, ref)
+        before = measure.changed_since(root, ref, unit)
     except RuntimeError:
         return {}
     return {group: sorted([(p, files[p] - before[p]) for p in files if p in before and files[p] > before[p]], key=lambda x: -x[1]) for group, files in sizes.items()}
@@ -85,9 +85,24 @@ def agent_mode(hook: bool = False) -> bool:
     return hook or any(os.environ.get(v) for v in AGENT_ENV)
 
 
+def _seam_growth(root: str, ref: str, path: str, unit: str) -> list[tuple[str, int]]:
+    """The top 3 definitions in `path` that grew since `ref`."""
+    try:
+        with open(os.path.join(root, path), encoding="utf-8", errors="replace") as fh:
+            now = measure.seam_sizes(fh.read(), unit)
+    except OSError:
+        return []
+    was = measure.seam_sizes((measure.show(root, ref, path) or b"").decode("utf-8", "replace"), unit)
+    grew = [(k, v - was.get(k, 0)) for k, v in now.items() if v > was.get(k, 0)]
+    return sorted(grew, key=lambda x: -x[1])[:3]
+
+
 def _problem(result: dict[str, Any], v: rules.Violation, agent: bool,
              pad: str) -> list[str]:
-    out = [pad + "  %s  +%d" % g for g in result["grew"].get(v.target, [])[:5]]
+    out = []
+    for path, d in result["grew"].get(v.target, [])[:5]:
+        out += [pad + "  %s  +%d" % (path, d)] + [
+            pad + "      %s  +%d" % s for s in result.get("seams", {}).get(path, [])]
     out += [pad + "  seams near the middle: " + ", ".join(
         "line %d `%s`" % s for s in v.seams)] * bool(v.seams)
     out += [""] * bool(out)
@@ -132,7 +147,8 @@ def render(result: dict[str, Any], violations: Sequence[rules.Violation],
 
 def cmd_check(root: str, args: argparse.Namespace) -> int:
     cfg = config.load(root)
-    sizes = measure.measure(root, cfg["groups"])
+    unit = cfg["unit"]
+    sizes = measure.measure(root, cfg["groups"], unit)
     base = None
     base_log: list[dict[str, Any]] = []
     log = config.load_grants(root)
@@ -149,6 +165,11 @@ def cmd_check(root: str, args: argparse.Namespace) -> int:
         base_log = config.parse_grants((measure.show(
             root, args.base, config.GRANTS) or b"").decode())
     violations = rules.check(cfg, sizes, base, base_log, log)
+    if unit == "tokens" and violations:
+        sized = measure.measure(root, cfg["groups"])
+        per_line = sum(rules.totals(sizes).values()) / max(
+            1, sum(rules.totals(sized).values()))
+        violations = rules.check(cfg, sizes, base, base_log, log, per_line)
     for v in violations:
         if v.kind == "file-size":
             try:
@@ -165,10 +186,13 @@ def cmd_check(root: str, args: argparse.Namespace) -> int:
         "slack": int(cfg["slack"]),
         "totals": {g: {"lines": t, "ceiling": caps[g]}
                    for g, t in rules.totals(sizes).items()},
-        "grew": {g: v for g, v in _grew(root, against, sizes).items() if v},
+        "grew": {g: v for g, v in _grew(root, against, sizes, unit).items() if v},
     }
+    if unit == "tokens" and violations and against:
+        result["seams"] = {p: _seam_growth(root, against, p, unit)
+                           for grew in result["grew"].values() for p, _ in grew}
     if args.json:
-        payload = dict(result, violations=[v.to_dict() for v in violations],
+        payload = dict(result, unit=unit, violations=[v.to_dict() for v in violations],
                        grew={g: [{"path": p, "lines": d} for p, d in v]
                              for g, v in result["grew"].items()})
         print(json.dumps(payload, indent=2))
@@ -179,7 +203,7 @@ def cmd_check(root: str, args: argparse.Namespace) -> int:
 
 def _budget(root: str, cfg: dict[str, Any]) -> dict[str, Any]:
     """Current vs ceiling per group, plus files near a per-file cap. Cheap."""
-    sizes = measure.measure(root, cfg["groups"])
+    sizes = measure.measure(root, cfg["groups"], cfg["unit"])
     totals_ = rules.totals(sizes)
     groups = {g: {"lines": totals_.get(g, 0), "ceiling": int(c),
                   "remaining": int(c) - totals_.get(g, 0)}
@@ -301,7 +325,7 @@ def cmd_grant(root: str, args: argparse.Namespace) -> int:
 
 def cmd_tighten(root: str, args: argparse.Namespace) -> int:
     cfg = config.load(root)
-    new, notes = rules.tighten(cfg, measure.measure(root, cfg["groups"]))
+    new, notes = rules.tighten(cfg, measure.measure(root, cfg["groups"], cfg["unit"]))
     if not notes:
         print("nothing to tighten: every ceiling already fits the code")
         return OK
@@ -324,6 +348,8 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--slack", type=int, default=0,
                    help="lines of headroom kept above the measured totals")
     s.add_argument("--force", action="store_true")
+    s.add_argument("--unit", choices=config.UNITS, default="lines",
+                   help="what the caps count (default: lines)")
 
     s = sub.add_parser("check", help="refuse growth past the ceilings")
     s.add_argument("--base", metavar="REF",

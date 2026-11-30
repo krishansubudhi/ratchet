@@ -39,5 +39,13 @@ full set of test globs listed in [How it works](how-it-works.md#what-it-counts)
 
 `ratchet init --max-file-lines 300 --slack 50` sets both at creation.
 
+`"unit"` is what every cap counts: `"lines"` (the default: non-blank lines)
+or `"tokens"`, set with `ratchet init --unit tokens`. A token is a word,
+identifier or number, or a single punctuation character; whitespace is free.
+It is one rule for every language, so layout costs nothing and comments and
+strings cost their words. A trailing comma before `)`, `]` or `}` is free,
+since formatters add it. Ceilings, `max_file_lines`, `file_ceilings` and
+grants are all in the chosen unit.
+
 Don't edit `ceilings` or `file_ceilings` by hand to raise them: use
 `ratchet grant` (see [How grants work](how-it-works.md#how-grants-work)).

@@ -78,18 +78,32 @@ def list_files(root: str) -> list[str]:
     return sorted(found)
 
 
-def count_text(data: bytes) -> int:
-    """Non-blank lines (blank ones are free); binary counts zero."""
+TOKEN = re.compile(r"\w+|[^\w\s]")
+TRAILING_COMMA = re.compile(r",(?=\s*[\)\]\}])")
+
+
+def count_tokens(text: str) -> int:
+    """One rule for every language: a word, identifier or number is 1, each
+    punctuation char is 1, whitespace is free. So layout is free and comments
+    and strings cost their words; a trailing comma before a closer is free
+    because formatters add it."""
+    return len(TOKEN.findall(text)) - len(TRAILING_COMMA.findall(text))
+
+
+def count_text(data: bytes, unit: str = "lines") -> int:
+    """Non-blank lines (blank ones are free) or tokens; binary counts zero."""
     if b"\0" in data[:8192]:
         return 0
-    return sum(1 for line in data.decode("utf-8", "replace").splitlines()
-               if line.strip())
+    text = data.decode("utf-8", "replace")
+    if unit == "tokens":
+        return count_tokens(text)
+    return sum(1 for line in text.splitlines() if line.strip())
 
 
-def count_file(root: str, path: str) -> int:
+def count_file(root: str, path: str, unit: str = "lines") -> int:
     try:
         with open(os.path.join(root, path), "rb") as fh:
-            return count_text(fh.read())
+            return count_text(fh.read(), unit)
     except OSError:
         return 0
 
@@ -111,17 +125,17 @@ def classify(paths: Iterable[str], groups: Mapping[str, Mapping[str, list[str]]]
     return out
 
 
-def measure(root: str, groups: Mapping[str, Mapping[str, list[str]]]
-            ) -> dict[str, dict[str, int]]:
-    """group -> {path: lines} for the working tree."""
+def measure(root: str, groups: Mapping[str, Mapping[str, list[str]]],
+            unit: str = "lines") -> dict[str, dict[str, int]]:
+    """group -> {path: size} for the working tree."""
     out: dict[str, dict[str, int]] = {g: {} for g in groups}
     for path, group in classify(list_files(root), groups).items():
-        out[group][path] = count_file(root, path)
+        out[group][path] = count_file(root, path, unit)
     return out
 
 
-def changed_since(root: str, ref: str) -> dict[str, int]:
-    """path -> line count at `ref` for every path changed since (new: 0)."""
+def changed_since(root: str, ref: str, unit: str = "lines") -> dict[str, int]:
+    """path -> size at `ref` for every path changed since (new: 0)."""
     if not is_git(root):
         return {}
     git(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}")
@@ -129,7 +143,7 @@ def changed_since(root: str, ref: str) -> dict[str, int]:
     names += git(root, "ls-files", "-z", "--others", "--exclude-standard").split("\0")
     out = {}
     for path in {n for n in names if n}:
-        out[path] = count_text(show(root, ref, path) or b"")
+        out[path] = count_text(show(root, ref, path) or b"", unit)
     return out
 
 
@@ -168,3 +182,15 @@ def best_seams(text: str, limit: int = 3) -> list[tuple[int, str]]:
     found = seams(text)[1:]   # the first definition is not a cut
     middle = len(text.splitlines()) / 2
     return sorted(sorted(found, key=lambda s: abs(s[0] - middle))[:limit])
+
+
+def seam_sizes(text: str, unit: str) -> dict[str, int]:
+    """label -> size of each top-level definition, cut at the seams; lines
+    before the first one are "(top)"."""
+    lines = text.splitlines(keepends=True)
+    cuts = [(1, "(top)")] + seams(text)
+    out: dict[str, int] = {}
+    for (start, label), (end, _) in zip(cuts, cuts[1:] + [(len(lines) + 1, "")]):
+        part = "".join(lines[start - 1:end - 1]).encode()
+        out[label] = out.get(label, 0) + count_text(part, unit)
+    return out

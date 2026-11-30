@@ -17,6 +17,7 @@ CONFIG = ".ratchet.json"
 GRANTS = ".ratchet-grants.jsonl"
 VERSION = 1
 DEFAULT_MAX_FILE_LINES = 400
+UNITS = ("lines", "tokens")
 
 
 class ConfigError(Exception):
@@ -42,8 +43,11 @@ def parse(text: str, where: str = CONFIG) -> dict[str, Any]:
     if not isinstance(cfg, dict) or not isinstance(cfg.get("groups"), dict):
         raise ConfigError("%s has no \"groups\" table" % where)
     for key, val in (("max_file_lines", DEFAULT_MAX_FILE_LINES), ("slack", 0),
-                     ("ceilings", {}), ("file_ceilings", {})):
+                     ("ceilings", {}), ("file_ceilings", {}), ("unit", "lines")):
         cfg.setdefault(key, val)
+    if cfg["unit"] not in UNITS:
+        raise ConfigError("%s: \"unit\" is %r; use \"lines\" or \"tokens\"" % (
+            where, cfg["unit"]))
     for group in cfg["groups"]:
         if group not in cfg["ceilings"]:
             raise ConfigError("%s: group %r has no ceiling; add one in .ratchet.json "
@@ -79,13 +83,15 @@ def default_groups(paths: list[str]) -> dict[str, dict[str, list[str]]]:
     }
 
 
-def scaffold(root: str, max_file_lines: int, slack: int) -> dict[str, Any]:
+def scaffold(root: str, max_file_lines: int, slack: int,
+             unit: str = "lines") -> dict[str, Any]:
     """Ceilings at today's totals plus slack; files already over the per-file
     limit are recorded at their size: they may shrink, never grow."""
     groups = default_groups(measure.list_files(root))
-    sizes = measure.measure(root, groups)
+    sizes = measure.measure(root, groups, unit)
     return {
         "version": VERSION,
+        "unit": unit,
         "max_file_lines": max_file_lines,
         "slack": slack,
         "groups": groups,
