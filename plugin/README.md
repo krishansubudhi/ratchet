@@ -28,7 +28,7 @@ Three hooks, each a short shell script in `scripts/`:
   turn while the repo is over budget.
 
 Each script runs the `ratchet` CLI if it is on `PATH`. If not, it runs it
-with `uvx`, pinned to `ratchet-size==0.2.3` from PyPI, falling back to a
+with `uvx`, pinned to `ratchet-size==0.3.0` from PyPI, falling back to a
 pinned commit of this GitHub repo. That download is the only network access.
 Ratchet counts lines in the local repo and reads and writes only
 `.ratchet.json`, `.ratchet-grants.jsonl` and `.ratchet/` there. It collects no
