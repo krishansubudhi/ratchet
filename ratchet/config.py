@@ -91,7 +91,7 @@ def scaffold(root: str, max_file_lines: int, slack: int,
     sizes = measure.measure(root, groups, unit)
     return {
         "version": VERSION,
-        "unit": unit,
+        **({"unit": unit} if unit != "lines" else {}),
         "max_file_lines": max_file_lines,
         "slack": slack,
         "groups": groups,
