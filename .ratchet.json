@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "max_file_lines": 400,
+  "max_file_lines": 5100,
   "slack": 20,
   "groups": {
     "source": {
@@ -41,9 +41,9 @@
     }
   },
   "ceilings": {
-    "source": 1005,
-    "tests": 388
+    "source": 12588,
+    "tests": 5162
   },
   "file_ceilings": {},
-  "unit": "lines"
+  "unit": "tokens"
 }
