@@ -10,7 +10,8 @@ CLI, git hook, GitHub Action, Claude Code plugin or Gemini CLI extension.
 
 **Try it in 30 seconds** (nothing is enforced until you wire up a hook or CI).
 Needs Python 3.10+. The stock macOS `python3` is 3.9, where pip only says
-"from versions: none"; use `python3.11 -m pip install ratchet-size`, `pipx` or `uv tool install` instead.
+"from versions: none". Use `python3.11 -m pip install ratchet-size` or
+`uv tool install ratchet-size` instead.
 
 ```sh
 pip install ratchet-size
