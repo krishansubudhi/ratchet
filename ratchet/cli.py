@@ -414,11 +414,14 @@ def parser() -> argparse.ArgumentParser:
         help="per-file limit (default: 400 lines, or that many lines' worth of tokens)",
     )
     s.add_argument(
-        "--slack", type=int, default=0, help="lines of headroom kept above the measured totals"
+        "--slack", type=int, default=0, help="headroom kept above the measured totals, in --unit"
     )
     s.add_argument("--force", action="store_true")
     s.add_argument(
-        "--unit", choices=config.UNITS, default="lines", help="what the caps count (default: lines)"
+        "--unit",
+        choices=config.UNITS,
+        default="tokens",
+        help="what the caps count (default: tokens)",
     )
 
     s = sub.add_parser("check", help="refuse growth past the ceilings")

@@ -19,8 +19,8 @@ clear
 printf '\033[1mratchet on pallets/click (github.com/pallets/click)\033[0m\n\n'
 pause 3
 
-say "ratchet init"
-ratchet init
+say "ratchet init --unit lines"
+ratchet init --unit lines
 pause 4
 
 note "# feature request: print an option-like list outside the help"

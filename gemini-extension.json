@@ -1,5 +1,5 @@
 {
   "name": "ratchet",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A code-size budget that only goes down: keeps coding agents from bloating your repo."
 }

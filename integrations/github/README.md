@@ -27,5 +27,6 @@ adds two checks to the local ones:
 - **Append-only grants.** If the PR rewrites or deletes existing grant lines,
   it fails.
 
-Grants show up in the PR diff as single JSON lines, with who granted the lines
-and why.
+Grants show up in the PR diff as single JSON lines, with who granted how much
+and why. Amounts are in the config's unit: tokens for a config made by
+`ratchet init` 0.4.0 or later, lines for an older config with no `"unit"` key.

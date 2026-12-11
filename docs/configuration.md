@@ -39,8 +39,9 @@ full set of test globs listed in [How it works](how-it-works.md#what-it-counts)
 
 `ratchet init --max-file-lines 300 --slack 50` sets both at creation.
 
-`"unit"` is what every cap counts: `"lines"` (the default: non-blank lines)
-or `"tokens"`, set with `ratchet init --unit tokens`. Tokens come from one
+`"unit"` is what every cap counts: `"tokens"` (what `ratchet init` writes
+since 0.4.0) or `"lines"` (non-blank lines, `ratchet init --unit lines`). A
+config with no `"unit"` key, as written by 0.3 and earlier, counts lines. Tokens come from one
 small lexer for every language. A string literal or a comment costs
 ceil(characters / 5) of its text (stripped, at least 1 each), so a base64
 blob costs what it weighs. Interpolations count as code: `{...}` in an
@@ -52,7 +53,7 @@ identifier or number is 1 token, each punctuation character is 1, and
 whitespace is free, so layout costs nothing. A trailing comma before `)`,
 `]` or `}` is free, since formatters add it. Ceilings, `max_file_lines`,
 `file_ceilings` and grants are all in the chosen unit. Without
-`--max-file-lines`, `init --unit tokens` sets the per-file limit to 400
+`--max-file-lines`, `init` in tokens sets the per-file limit to 400
 lines' worth of tokens at the repo's own tokens per line, rounded to 100.
 
 Don't edit `ceilings` or `file_ceilings` by hand to raise them: use

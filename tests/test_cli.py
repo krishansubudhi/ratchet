@@ -13,6 +13,8 @@ from conftest import funcs
 
 
 def run(repo, *args):
+    if args[:1] == ("init",):
+        args += ("--unit", "lines")
     return main(["-C", repo.path, *args])
 
 

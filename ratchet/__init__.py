@@ -2,4 +2,4 @@
 # SPDX-License-Identifier: Apache-2.0
 """ratchet: a code-size budget for repositories that coding agents work in."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"

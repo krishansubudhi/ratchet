@@ -37,7 +37,7 @@ git.
 | Rule | What it does |
 |------|--------------|
 | **Budget** | Each group (`source`, `tests` by default) has a ceiling. A total over it is refused. |
-| **Seams** | A file over `max_file_lines` (default 400) is refused, with the top-level definitions nearest the middle offered as places to cut. A file already over the limit at `init` is recorded at its size: it may shrink, never grow. |
+| **Seams** | A file over `max_file_lines` (default: 400 lines' worth of tokens) is refused, with the top-level definitions nearest the middle offered as places to cut. A file already over the limit at `init` is recorded at its size: it may shrink, never grow. |
 | **Grants** | Only `ratchet grant` raises a limit, and every grant is appended to `.ratchet-grants.jsonl` with who and why. |
 | **Tighten** | `ratchet tighten` lowers every ceiling to the measured size (plus optional `slack`). Nothing ever raises it automatically. |
 
