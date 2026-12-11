@@ -2,7 +2,23 @@
 
 [![CI](https://github.com/krishansubudhi/ratchet/actions/workflows/ci.yml/badge.svg)](https://github.com/krishansubudhi/ratchet/actions/workflows/ci.yml) [![code size](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/krishansubudhi/ratchet/main/.ratchet/badge.json)](https://github.com/krishansubudhi/ratchet)
 
-**A code-size budget for your repo that only goes down.**
+**A code-size budget for your repo that only goes down, so coding agents can't quietly bloat it.**
+
+When a change pushes code past the ceiling, `ratchet check` fails and says how
+much to cut. Only a human can raise it, with a logged `ratchet grant`. Runs as a
+CLI, git hook, GitHub Action, Claude Code plugin or Gemini CLI extension.
+
+**Try it in 30 seconds** (nothing is enforced until you wire up a hook or CI).
+Needs Python 3.10+. The stock macOS `python3` is 3.9, where pip only says
+"from versions: none". Use `python3.11 -m pip install ratchet-size` or
+`uv tool install ratchet-size` instead.
+
+```sh
+pip install ratchet-size
+cd your-repo
+ratchet init      # records today's size as the ceiling
+ratchet check     # passes now; refuses once code grows past it
+```
 
 ![ratchet refusing a duplicated-code change on pallets/click, then passing once the duplicate is removed](docs/demo.gif)
 
@@ -10,18 +26,10 @@ A real run on [pallets/click](https://github.com/pallets/click); the bloated
 change is a scripted patch standing in for an agent. Full commands and output:
 [docs/examples.md](docs/examples.md).
 
-**Try it in 30 seconds** (nothing is enforced until you wire up a hook or CI):
-
-```sh
-pip install ratchet-size
-ratchet init      # records today's size as the ceiling
-ratchet check     # passes now; refuses once code grows past it
-```
-
 ## Why
 
 Coding agents are good at adding code and bad at deciding not to. Ratchet
-gives the repo a line budget that can only shrink. When a change would go over
+gives the repo a size budget (in tokens) that can only shrink. When a change would go over
 it, the agent is refused in plain words: it trims the code, or stops and asks
 you, since only a human can raise the budget.
 
@@ -29,7 +37,7 @@ you, since only a human can raise the budget.
 
 Remove it any time: [uninstall](docs/uninstall.md).
 
-1. **Install:** `pip install ratchet-size` (or `pipx install ratchet-size`)
+1. **Install** (Python 3.10+): `pip install ratchet-size` (or `pipx install ratchet-size`)
 2. **Baseline:** run `ratchet init` anywhere in the repo, and commit the
    `.ratchet.json` it writes.
 3. **Wire up your agent:** tell it: *"Set up ratchet in /path/to/repo
