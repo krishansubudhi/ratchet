@@ -56,7 +56,7 @@ def test_seam_sizes():
 
 
 def test_budget_breach_in_tokens(repo, capsys):
-    assert run(repo, "init", "--unit", "tokens") == 0
+    assert run(repo, "init") == 0
     assert "source   ceiling 353 tokens" in capsys.readouterr().out
     repo.commit()
     repo.append("src/app.py", "def extra():\n    return 0\n")
@@ -68,16 +68,23 @@ def test_budget_breach_in_tokens(repo, capsys):
     assert json.loads(capsys.readouterr().out)["unit"] == "tokens"
 
 
-def test_init_scales_file_limit_to_tokens(repo, capsys):
-    assert run(repo, "init", "--unit", "tokens") == 0
+def test_init_defaults_to_tokens_and_scales_file_limit(repo, capsys):
+    assert run(repo, "init") == 0
     cfg = json.loads(repo.read(".ratchet.json"))
-    assert cfg["max_file_lines"] > 400 and cfg["max_file_lines"] % 100 == 0
-    assert run(repo, "init", "--force") == 0
-    assert json.loads(repo.read(".ratchet.json"))["max_file_lines"] == 400
+    assert cfg["unit"] == "tokens" and cfg["max_file_lines"] > 400
+    assert cfg["max_file_lines"] % 100 == 0
+    assert run(repo, "init", "--force", "--unit", "lines") == 0
+    cfg = json.loads(repo.read(".ratchet.json"))
+    assert cfg["max_file_lines"] == 400
+    del cfg["unit"]  # configs from before 0.4.0 count lines
+    repo.write(config.CONFIG, json.dumps(cfg))
+    repo.commit()
+    assert run(repo, "budget") == 0
+    assert "source %d/" % cfg["ceilings"]["source"] in capsys.readouterr().out
 
 
 def test_file_breach_in_tokens(repo, capsys):
-    run(repo, "init", "--unit", "tokens", "--max-file-lines", "352")
+    run(repo, "init", "--max-file-lines", "352")
     repo.commit()
     repo.append("src/app.py", "def extra():\n    return 0\n")
     run(repo, "grant", "+7", "--reason", "r", "--by", "h")

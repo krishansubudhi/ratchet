@@ -15,7 +15,7 @@ numbers) is the real tool running against the real repo.
 ## 1. `ratchet init` records today's size
 
 ```
-$ ratchet init
+$ ratchet init --unit lines
 wrote .ratchet.json
   source   ceiling 11,430 lines
   tests    ceiling 13,385 lines

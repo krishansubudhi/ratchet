@@ -6,3 +6,4 @@
 {"after": 12588, "before": 1005, "by": "chef", "lines": 11583, "reason": "switch to token mode: re-baseline lines ceilings in tokens", "target": "source", "ts": "2026-11-30T19:14:36Z"}
 {"after": 5162, "before": 388, "by": "chef", "lines": 4774, "reason": "switch to token mode: re-baseline lines ceilings in tokens", "target": "tests", "ts": "2026-11-30T19:14:36Z"}
 {"after": 5100, "before": 400, "by": "chef", "lines": 4700, "reason": "switch to token mode: re-baseline lines ceilings in tokens", "target": "max_file_lines", "ts": "2026-11-30T19:14:36Z"}
+{"after": 5236, "before": 5162, "by": "chef", "lines": 74, "reason": "0.4.0 tokens default: pin line-based CLI tests to --unit lines, test fresh init = tokens and legacy no-unit config = lines", "target": "tests", "ts": "2026-12-11T06:02:59Z"}

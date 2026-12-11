@@ -97,14 +97,9 @@ lines or splitting them barely moves the count, so the only way back under
 is to actually remove code. On one real 35,000-line Python repo,
 `ruff format` added 34% to the line count and 0.1% to the token count.
 
-Turn it on when you create the baseline:
-
-```sh
-ratchet init --unit tokens
-```
-
-That writes `"unit": "tokens"` into `.ratchet.json`, and every ceiling,
-per-file limit and grant is then counted in tokens. From a real run
+Tokens are the default since 0.4.0. `ratchet init` writes `"unit": "tokens"`
+into `.ratchet.json`, and every ceiling, per-file limit and grant is then
+counted in tokens. From a real run
 (trimmed; `init` also writes the groups and `file_ceilings`):
 
 ```json
@@ -122,8 +117,16 @@ punctuation are a token each, whitespace is free, and strings and comments
 cost one token per five characters. Details:
 [Configuration](docs/configuration.md).
 
-Lines stay the default. A config with no `"unit"` key counts lines exactly
-as before, so existing setups keep working unchanged.
+Prefer lines? `ratchet init --unit lines` writes `"unit": "lines"` and
+counts non-blank lines instead.
+
+Upgrading from 0.3 or earlier changes nothing: a `.ratchet.json` with no
+`"unit"` key still counts lines, because its ceilings are line counts. To
+switch an existing repo to tokens, run `ratchet init --force` on a clean
+tree (it re-baselines, so review the new ceilings before committing).
+
+**0.4.0:** `ratchet init` counts tokens by default (was lines). Existing
+configs are unaffected.
 
 ## More
 

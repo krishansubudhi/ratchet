@@ -79,7 +79,8 @@ cd <path>
 ratchet init
 ```
 
-This measures today's totals and writes `.ratchet.json`, freezing any
+This measures today's totals in tokens (the default; `--unit lines` if the
+human asks for a line budget) and writes `.ratchet.json`, freezing any
 already-oversized file at its current size (nothing is refused on day one).
 
 **Show the human**, verbatim, the output of `ratchet init` (it prints each
@@ -245,8 +246,8 @@ Print this back to the human when done:
 ratchet is set up in <path>.
 
 Measured (ratchet init):
-  source: <N> lines, ceiling <N>
-  tests:  <N> lines, ceiling <N>
+  source: <N> tokens, ceiling <N>
+  tests:  <N> tokens, ceiling <N>
   <M> file(s) already over the per-file limit, frozen at their current size
 
 Source/tests split: <looks right | excluded X, Y after asking>

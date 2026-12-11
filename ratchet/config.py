@@ -87,7 +87,7 @@ def default_groups(paths: list[str]) -> dict[str, dict[str, list[str]]]:
 
 
 def scaffold(
-    root: str, max_file_lines: int | None, slack: int, unit: str = "lines"
+    root: str, max_file_lines: int | None, slack: int, unit: str = "tokens"
 ) -> dict[str, Any]:
     """Ceilings at today's totals plus slack; files already over the per-file
     limit are recorded at their size: they may shrink, never grow. With no
@@ -105,7 +105,7 @@ def scaffold(
         )
     return {
         "version": VERSION,
-        **({"unit": unit} if unit != "lines" else {}),
+        "unit": unit,
         "max_file_lines": max_file_lines,
         "slack": slack,
         "groups": groups,

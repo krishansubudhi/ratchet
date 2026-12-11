@@ -1,4 +1,5 @@
 # Copy to .github/workflows/ratchet.yml
+# Checks the committed .ratchet.json; `ratchet init` counts tokens by default.
 name: ratchet
 on: [pull_request]
 jobs:
