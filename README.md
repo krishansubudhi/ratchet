@@ -1,6 +1,6 @@
 # ratchet
 
-[![CI](https://github.com/krishansubudhi/ratchet/actions/workflows/ci.yml/badge.svg)](https://github.com/krishansubudhi/ratchet/actions/workflows/ci.yml) [![code size](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/krishansubudhi/ratchet/main/.ratchet/badge.json)](https://github.com/krishansubudhi/ratchet)
+[![CI](https://github.com/krishansubudhi/ratchet/actions/workflows/ci.yml/badge.svg)](https://github.com/krishansubudhi/ratchet/actions/workflows/ci.yml) [![code size](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/krishansubudhi/ratchet/main/.ratchet/badge.json)](https://github.com/krishansubudhi/ratchet) [![PyPI](https://img.shields.io/pypi/v/ratchet-size)](https://pypi.org/project/ratchet-size/) [![License](https://img.shields.io/github/license/krishansubudhi/ratchet)](LICENSE)
 
 **A code-size budget for your repo that only goes down, so coding agents can't quietly bloat it.**
 
@@ -8,10 +8,7 @@ When a change pushes code past the ceiling, `ratchet check` fails and says how
 much to cut. Only a human can raise it, with a logged `ratchet grant`. Runs as a
 CLI, git hook, GitHub Action, Claude Code plugin or Gemini CLI extension.
 
-**Try it in 30 seconds** (nothing is enforced until you wire up a hook or CI).
-Needs Python 3.10+. The stock macOS `python3` is 3.9, where pip only says
-"from versions: none". Use `python3.11 -m pip install ratchet-size` or
-`uv tool install ratchet-size` instead.
+**Try it in 30 seconds** (nothing is enforced until you wire up a hook or CI):
 
 ```sh
 pip install ratchet-size
@@ -19,6 +16,10 @@ cd your-repo
 ratchet init      # records today's size as the ceiling
 ratchet check     # passes now; refuses once code grows past it
 ```
+
+Needs Python 3.10+ and has no dependencies. On a stock Mac, `python3` is 3.9 and
+pip only says "from versions: none": use `uv tool install ratchet-size` or
+`python3.11 -m pip install ratchet-size`.
 
 ![ratchet refusing a duplicated-code change on pallets/click, then passing once the duplicate is removed](docs/demo.gif)
 
@@ -38,6 +39,12 @@ Coding agents are good at adding code and bad at deciding not to. Ratchet
 gives the repo a size budget (in tokens) that can only shrink. When a change would go over
 it, the agent is refused in plain words: it trims the code, or stops and asks
 you, since only a human can raise the budget.
+
+**How it differs from linters and complexity checkers:** those judge each file
+or function on its own, so forty reasonable lines at a time still pass. Ratchet
+watches the total size of each group of files (source, tests) and the
+direction it moves, so growth has to be paid for: delete something, or get a
+human to sign off.
 
 ## Quickstart
 
