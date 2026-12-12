@@ -41,6 +41,8 @@ def report(path: str, days: int, now: float | None = None) -> str:
         hit = measure.git(root, *log, *(["--before=%d" % (now - d * DAY)] if d else [])).split()
         if not points and not hit:
             note = "Note: history covers only %d days.\n" % ((now - int(first[1])) / DAY)
+            if measure.git(root, "rev-parse", "--is-shallow-repository").strip() == "true":
+                note = "Note: this is a shallow clone, so the window may be cut short.\n"
         hit = hit or first
         if not points or points[-1][0] != hit[0]:
             points.append(hit)
@@ -67,8 +69,10 @@ def report(path: str, days: int, now: float | None = None) -> str:
         "%s %s" % (time.strftime("%Y-%m-%d", time.gmtime(int(ct))), sha[:7]) for sha, ct in points
     ]
     d = totals[-1] - totals[0]
+    url = measure.git(root, "remote", "get-url", "origin", check=False).strip()
+    name = "/".join(url.removesuffix(".git").replace(":", "/").split("/")[-2:]) if url else ""
     out = [
-        "# How fast is %s growing? Last %d days" % (os.path.basename(root), days),
+        "# How fast is %s growing? Last %d days" % (name or os.path.basename(root), days),
         "Counting %s (%s)." % (unit, "from .ratchet.json" if cfg else "default, no .ratchet.json"),
         note
         + "Size: %s -> %s (%s, %s) from %s to %s"
