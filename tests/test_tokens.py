@@ -8,16 +8,13 @@ import os
 import pytest
 
 from ratchet import config
-from ratchet.cli import main
 from ratchet.measure import count_text, count_tokens, seam_sizes
+
+from conftest import run
 
 
 with open(os.path.join(os.path.dirname(__file__), "token_corpus.json")) as fh:
     CORPUS = json.load(fh)
-
-
-def run(repo, *args):
-    return main(["-C", repo.path, *args])
 
 
 def test_layout_is_free():
@@ -66,6 +63,9 @@ def test_budget_breach_in_tokens(repo, capsys):
     assert "tokens/line" in out and "      def extra  +7\n" in out
     assert run(repo, "check", "--json") == 1
     assert json.loads(capsys.readouterr().out)["unit"] == "tokens"
+    head = repo.commit()
+    assert run(repo, "growth") == 0 and "Counting tokens" in capsys.readouterr().out
+    assert repo.git("status", "--porcelain") == "" and repo.git("rev-parse", "HEAD") == head + "\n"
 
 
 def test_init_defaults_to_tokens_and_scales_file_limit(repo, capsys):

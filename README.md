@@ -26,6 +26,12 @@ A real run on [pallets/click](https://github.com/pallets/click); the bloated
 change is a scripted patch standing in for an agent. Full commands and output:
 [docs/examples.md](docs/examples.md).
 
+## Free growth report
+
+Curious how fast a repo's code is growing? [Open a "Report my repo" issue](https://github.com/krishansubudhi/ratchet/issues/new?template=report-my-repo.yml)
+with a public repo URL and we'll reply with a free report: size 90 days ago and now, week by week, and the files that grew most.
+Or run it yourself in any git checkout: `ratchet growth . --days 90` (pip installs get `growth` from the next release).
+
 ## Why
 
 Coding agents are good at adding code and bad at deciding not to. Ratchet

@@ -5,7 +5,7 @@ import subprocess
 
 import pytest
 
-from ratchet.cli import AGENT_ENV
+from ratchet.cli import AGENT_ENV, main
 
 
 class Repo:
@@ -38,6 +38,10 @@ class Repo:
         self.git("add", "-A")
         self.git("commit", "-qm", msg)
         return self.git("rev-parse", "HEAD").strip()
+
+
+def run(repo, *args):
+    return main(["-C", repo.path, *args])
 
 
 def funcs(count, prefix="f"):

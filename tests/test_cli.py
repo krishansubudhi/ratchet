@@ -1,6 +1,6 @@
 # Copyright 2026 Krishan Subudhi
 # SPDX-License-Identifier: Apache-2.0
-"""The CLI end to end, against real temporary git repos."""
+"""The CLI end to end, on real git repos."""
 
 import json
 import subprocess
@@ -108,7 +108,7 @@ def test_shrink_passes_and_tighten_banks_it(repo, capsys):
     assert run(repo, "check") == 1
 
 
-def test_grant_is_logged_and_lets_growth_through(repo, capsys):
+def test_grant_is_logged_and_lets_growth_through(repo):
     run(repo, "init")
     base = repo.commit()
     repo.write("src/feature.py", funcs(10))
@@ -168,12 +168,13 @@ def test_errors_exit_2(repo, capsys):
     assert run(repo, "init", "--force") == 0
 
 
-def test_works_without_git(tmp_path, capsys):
+def test_works_without_git(tmp_path):
     (tmp_path / "a.py").write_text("x = 1\n")
     assert main(["-C", str(tmp_path), "init"]) == 0
     assert main(["-C", str(tmp_path), "check"]) == 0
     (tmp_path / "b.py").write_text("y = 1\n")
     assert main(["-C", str(tmp_path), "check"]) == 1
+    assert main(["growth", "/"]) == 2
 
 
 def test_hook_mode_blocks_with_exit_2_then_lets_go(repo):

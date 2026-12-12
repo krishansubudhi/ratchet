@@ -9,14 +9,17 @@ control group (web frameworks, databases, CLI tools, a runtime).
 The question: have codebases been growing faster since coding agents became
 common?
 
-**Try it on your repo.** Python 3 and git, nothing to install. Swap in your
-repo's URL (any public repo, or a local path):
+**Try it on your repo.** Clone it, then run
+[`ratchet growth`](../README.md#free-growth-report) in the checkout:
 
 ```sh
-curl -sL https://raw.githubusercontent.com/krishansubudhi/ratchet/main/scripts/code_growth.py | python3 - https://github.com/OWNER/REPO
+pip install ratchet-size
+ratchet growth path/to/repo --days 365
 ```
 
-It prints one CSV row per date: repo, date, commit, files, lines.
+It prints the size then and now, a weekly table and the files that grew
+most. It counts the way `ratchet check` does (non-blank lines, or tokens),
+so its numbers will not match the table below exactly.
 
 ![Source lines indexed to 2025-01-01 = 100](code-growth.svg)
 
@@ -91,10 +94,11 @@ is not something this data can show.
 
 ## Method
 
-[`scripts/code_growth.py`](../scripts/code_growth.py), stdlib and git only.
-For each repo it makes a bare clone of the default branch and takes
-`git rev-list -1 --first-parent --before=<date>` for each date. It counts
-newlines in every file that:
+The numbers in this report came from a one-off script, kept at the commit that made them:
+[`scripts/code_growth.py@94f2a9b`](https://github.com/krishansubudhi/ratchet/blob/94f2a9b/scripts/code_growth.py),
+stdlib and git only. For each repo it makes a bare clone of the default branch
+and takes `git rev-list -1 --first-parent --before=<date>` for each date. It
+counts newlines in every file that:
 
 - has a code extension (`.py .js .ts .tsx .go .rs .c .h .cpp .java .kt .rb
   .php .cs .swift .sh .vue .svelte .sql .css` and others; full list in the
@@ -108,8 +112,8 @@ newlines in every file that:
 
 Blank lines, comments and tests all count. Raw output for every repo and
 date, with commit hashes, is in [`code-growth-data.csv`](code-growth-data.csv).
-Rerun: `python scripts/code_growth.py https://github.com/<owner>/<repo>`.
-The chart: `python scripts/code_growth.py --svg docs/code-growth-data.csv`.
+To rerun it or redraw the chart, use the script at that commit
+(`--svg docs/code-growth-data.csv` draws the chart).
 
 ## Limits
 
