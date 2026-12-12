@@ -1,0 +1,24 @@
+name: Report my repo
+description: Get a free report on how fast a public repo's code is growing.
+title: "Report my repo: "
+labels: ["report-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Give us a public repo and we'll reply here with its code size 90 days ago and now, a week-by-week table, and the 10 files that grew the most.
+        It's free, and nothing gets installed on your repo.
+  - type: input
+    id: repo
+    attributes:
+      label: Public repo URL
+      placeholder: https://github.com/owner/repo
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+      description: Leave empty for the default branch.
+    validations:
+      required: false
