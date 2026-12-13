@@ -1,13 +1,13 @@
 repo,part,start_commit,end_commit,start_lines,end_lines
 https://github.com/BerriAI/litellm,counted (table),c339a3a61988,5669abf8240d,953007,4673304
-https://github.com/BerriAI/litellm,generated or data,c339a3a61988,5669abf8240d,1100,51121
-https://github.com/BerriAI/litellm,hand-written,c339a3a61988,5669abf8240d,951907,4622183
+https://github.com/BerriAI/litellm,generated or data,c339a3a61988,5669abf8240d,172,48169
+https://github.com/BerriAI/litellm,hand-written,c339a3a61988,5669abf8240d,952835,4625135
 https://github.com/BerriAI/litellm,tests/,c339a3a61988,5669abf8240d,405409,2639008
 https://github.com/BerriAI/litellm,ui/ + litellm/ui/,c339a3a61988,5669abf8240d,120890,521950
 https://github.com/BerriAI/litellm,litellm/rust/,c339a3a61988,5669abf8240d,0,342957
 https://github.com/openai/codex,counted (table),66b7c673e96d,66618f0512cc,270393,2503141
-https://github.com/openai/codex,generated or data,66b7c673e96d,66618f0512cc,2630,11187
-https://github.com/openai/codex,hand-written,66b7c673e96d,66618f0512cc,267763,2491954
+https://github.com/openai/codex,generated or data,66b7c673e96d,66618f0512cc,2287,10840
+https://github.com/openai/codex,hand-written,66b7c673e96d,66618f0512cc,268106,2492301
 https://github.com/openai/codex,codex-rs/tui/,66b7c673e96d,66618f0512cc,47109,543162
 https://github.com/openai/codex,codex-rs/core/,66b7c673e96d,66618f0512cc,85903,549971
 https://github.com/openai/codex,codex-rs/app-server/,66b7c673e96d,66618f0512cc,14176,225556
