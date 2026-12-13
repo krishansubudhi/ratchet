@@ -149,6 +149,8 @@ tree (it re-baselines, so review the new ceilings before committing).
 **0.4.0:** `ratchet init` counts tokens by default (was lines). Existing
 configs are unaffected.
 
+**0.4.1:** PyPI keywords and classifiers. No code change.
+
 ## More
 
 - [Code growth, 2023 to 2026](docs/code-growth.md): line counts for 24 open-source repos; mature projects grew faster in 2026 than in 2023 to 2025.
