@@ -1,5 +1,5 @@
-name: ratchet code-size budget
-description: Refuse pull requests that grow the code past its budget, or raise the budget without a logged grant.
+name: "Ratchet: stop coding agents bloating your repo"
+description: "Fails a pull request when a coding agent or a person grows the codebase past its line budget. No account, no server."
 branding:
   icon: trending-down
   color: green

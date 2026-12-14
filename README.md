@@ -151,6 +151,8 @@ configs are unaffected.
 
 **0.4.1:** PyPI keywords and classifiers. No code change.
 
+**0.4.2:** New GitHub Marketplace title and description. No code change.
+
 ## More
 
 - [Code growth, 2023 to 2026](docs/code-growth.md): line counts for 24 open-source repos; mature projects grew faster in 2026 than in 2023 to 2025.
