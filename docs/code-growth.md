@@ -26,12 +26,15 @@ so its numbers will not match the table below exactly.
 ## Results
 
 "-" means the repo had no commit before that date. Growth columns compare
-two dates; 2025-01→today spans about 23 months.
+two dates; 2025-01→today spans about 23 months. The litellm and codex
+2026-01 and Today cells are the audited hand-written counts (see
+[the audit](#litellm-and-codex-audited)); the CSV and chart keep the raw
+counts, which are at most 1.1% higher.
 
 | Group | Repo | 2023-01 | 2024-01 | 2025-01 | 2026-01 | Today | 2023→24 | 2024→25 | 2025→26 | 2025-01→today |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | AI tool | [Aider-AI/aider](https://github.com/Aider-AI/aider) | - | 10,773 | 25,622 | 38,339 | 38,495 | n/a | +138% | +50% | +50% |
-| AI tool | [BerriAI/litellm](https://github.com/BerriAI/litellm) | - | 53,712 | 293,512 | 953,007 | 4,673,304 | n/a | +446% | +225% | +1492% |
+| AI tool | [BerriAI/litellm](https://github.com/BerriAI/litellm) | - | 53,712 | 293,512 | 952,835 | 4,625,135 | n/a | +446% | +225% | +1476% |
 | AI tool | [cline/cline](https://github.com/cline/cline) | - | - | 21,538 | 210,513 | 721,167 | n/a | n/a | +877% | +3248% |
 | AI tool | [continuedev/continue](https://github.com/continuedev/continue) | - | 45,785 | 97,007 | 318,555 | 321,366 | n/a | +112% | +228% | +231% |
 | AI tool | [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI) | - | 1,310 | 26,132 | 154,615 | 414,405 | n/a | +1895% | +492% | +1486% |
@@ -39,7 +42,7 @@ two dates; 2025-01→today spans about 23 months.
 | AI tool | [langchain-ai/langchain](https://github.com/langchain-ai/langchain) | 12,388 | 328,012 | 563,775 | 316,091 | 433,978 | +2548% | +72% | -44% | -23% |
 | AI tool | [ollama/ollama](https://github.com/ollama/ollama) | - | 13,225 | 141,997 | 299,345 | 434,859 | n/a | +974% | +111% | +206% |
 | AI tool | [open-webui/open-webui](https://github.com/open-webui/open-webui) | - | 12,464 | 103,890 | 178,343 | 373,988 | n/a | +734% | +72% | +260% |
-| AI tool | [openai/codex](https://github.com/openai/codex) | - | - | - | 270,393 | 2,503,141 | n/a | n/a | n/a | n/a |
+| AI tool | [openai/codex](https://github.com/openai/codex) | - | - | - | 268,106 | 2,492,301 | n/a | n/a | n/a | n/a |
 | AI tool | [sst/opencode](https://github.com/sst/opencode) | - | - | - | 122,507 | 1,382,738 | n/a | n/a | n/a | n/a |
 | AI tool | [vercel/ai](https://github.com/vercel/ai) | - | 9,566 | 81,493 | 289,903 | 1,042,623 | n/a | +752% | +256% | +1179% |
 | control | [astral-sh/ruff](https://github.com/astral-sh/ruff) | 53,637 | 237,555 | 366,721 | 553,886 | 856,356 | +343% | +54% | +51% | +134% |
@@ -61,7 +64,7 @@ Medians across each group (from the same data):
 |---|--:|--:|
 | 2023-01 → 2024-01 | +2548% (1 repo) | +4.1% |
 | 2024-01 → 2025-01 | +590.0% (8 repos) | +6.0% |
-| 2025-01 → 2026-01 | +224.7% (9 repos) | +4.5% |
+| 2025-01 → 2026-01 | +224.6% (9 repos) | +4.5% |
 | 2026-01 → 2026-11-20 | +149.2% (12 repos) | +8.0% |
 | 2025-01 → 2026-11-20 | +260.0% (9 repos) | +16.2% |
 
@@ -74,7 +77,7 @@ Medians across each group (from the same data):
    2025 (the exceptions: django, gin, flask). redis went from +19% to +28%,
    fastapi from -6% to +29%, requests from +0.4% to +7%.
 2. **AI tool repos are huge and still growing fast.** openai/codex went from
-   270,393 to 2,503,141 lines in 2026 alone (more than 9x). sst/opencode went from
+   268,106 to 2,492,301 hand-written lines in 2026 alone (more than 9x). sst/opencode went from
    122,507 to 1,382,738. cline went from 21,538 lines at the start of 2025
    to 721,167 today. gemini-cli did not exist at the start of 2025 and has
    761,311 lines now. The codex and litellm jumps looked like generated or
@@ -97,11 +100,13 @@ is not something this data can show.
 
 ## litellm and codex, audited
 
-These two rows grew the most in 2026: litellm from 953,007 to 4,673,304
-lines, codex from 270,393 to 2,503,141. I wanted to rule out generated or
+These two rows grew the most in 2026. The counting script first gave
+litellm 953,007 to 4,673,304 lines and codex 270,393 to 2,503,141 (the
+figures in `code-growth-data.csv`). I wanted to rule out generated or
 bundled files getting through the filter (a built web UI, protobuf output,
 vendored crates), so I counted again at the same commits, file by file,
-with the script in the method section. Its totals match the table exactly.
+with the script in the method section. Its totals match the CSV exactly;
+the results table now shows the hand-written counts below.
 
 Neither count includes vendored code, lock files or bundled JavaScript. The
 filter already drops `vendor/`, `Cargo.lock` and litellm's built UI (it sits
@@ -128,14 +133,14 @@ and protobuf output. The data files are litellm's cost-tracking test cases
 literals moved there from a JSON file), the rest of the dashboard's
 `src/data/`, and the rest of codex's schema directory. Over the longer
 span, hand-written litellm went from 293,512 lines at 2025-01 (nothing
-excluded) to 4,625,135 today: +1476%, against +1492% in the table.
+excluded) to 4,625,135 today: +1476%, against +1492% counted.
 
 The [Bloat Index](https://krishansubudhi.github.io/bloat-index/) uses the
 same counting script over a rolling year (2025-12-13 to 2026-12-13 as of
 writing), which is why its litellm and codex figures differ from the ones
 here; it also leaves out generated headers and translation tables.
 
-So the suspicion was wrong, and the table's figures stand. Where the
+So the suspicion was wrong: the raw counts were at most 1.1% high. Where the
 growth went:
 
 | Repo | Directory | 2026-01 | Today | Growth |
@@ -283,7 +288,8 @@ if __name__ == "__main__":
   features, more tests, or more mess.
 - Growth has many causes: funding, team size, popularity, monorepo moves,
   code moved in or out of a repo. langchain's drop and litellm's size
-  (2,639,008 of its 4,673,304 lines sit under `tests/`) are examples.
+  (over half of its 4,625,135 hand-written lines sit under `tests/`) are
+  examples.
 - 24 repos picked by hand is a small sample, not a survey. Picking repos
   that are well known today biases toward projects that grew.
 - The groups are not "written by agents" versus "written by people". I do
