@@ -13,13 +13,16 @@ from typing import Any
 
 from .rules import n
 
-LOG, KEEP = ".ratchet/rejections.jsonl", 500  # the file keeps the last KEEP rows
+LOG, KEEP = ".ratchet/rejections.jsonl", 500
 
 
 def rows(root: str) -> list[dict[str, Any]]:
-    with contextlib.suppress(OSError, ValueError), open(os.path.join(root, LOG)) as fh:
-        return [json.loads(line) for line in fh]
-    return []
+    got = []
+    with contextlib.suppress(OSError), open(os.path.join(root, LOG)) as fh:
+        for line in fh:
+            with contextlib.suppress(ValueError, TypeError):
+                got.append(dict(json.loads(line)))
+    return got
 
 
 def summary(log: list[dict[str, Any]], unit: str) -> dict[str, Any] | None:
@@ -59,11 +62,13 @@ def record(root: str, violations: list, size: int, unit: str) -> dict[str, Any] 
         {"ts": ts, "ceiling": v.target, "measured": v.measured, "limit": v.ceiling, "size": size}
         for v in violations
     ] or [{"ts": ts, "pass": True, "size": size}]
+    d = os.path.join(root, ".ratchet/")
     with contextlib.suppress(OSError):
-        os.makedirs(os.path.join(root, ".ratchet"), exist_ok=True)
-        if not os.path.exists(os.path.join(root, ".ratchet/.gitignore")):
-            with open(os.path.join(root, ".ratchet/.gitignore"), "w") as fh:
+        os.makedirs(d, exist_ok=True)
+        if not os.path.exists(g := d + ".gitignore"):
+            with open(g, "w") as fh:
                 fh.write("rejections.jsonl\n")
-        with open(os.path.join(root, LOG), "w") as fh:
+        with open(d + "tmp%d" % os.getpid(), "w") as fh:
             fh.writelines(json.dumps(r) + "\n" for r in log[-KEEP:])
+        os.replace(fh.name, d + "rejections.jsonl")
     return None if violations else summary(log, unit)

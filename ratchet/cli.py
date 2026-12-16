@@ -1,7 +1,6 @@
 # Copyright 2026 Krishan Subudhi
 # SPDX-License-Identifier: Apache-2.0
-"""Command line: init, check, budget, grant, tighten, growth, rejections. Exit 0 ok, 1 refused,
-2 error."""
+"""Command line (see COMMANDS). Exit 0 ok, 1 refused, 2 error."""
 
 from __future__ import annotations
 
