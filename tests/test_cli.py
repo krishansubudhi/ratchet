@@ -245,3 +245,26 @@ def test_badge_writes_shields_json_and_prints_markdown(repo, capsys):
     repo.git("remote", "add", "origin", "git@github.com:me/proj.git")
     assert run(repo, "badge", "--print-markdown") == 0
     assert "raw.githubusercontent.com/me/proj/main/.ratchet/badge.json" in capsys.readouterr().out
+
+
+def test_rejections_by_ceiling_logged_and_summarised_on_pass(repo, capsys, monkeypatch):
+    run(repo, "init")
+    repo.commit()
+    repo.append("src/util.py", "Y = 2\nZ = 3\n")
+    assert run(repo, "check") == 1 and run(repo, "check", "--json") == 1
+    assert repo.read(".ratchet/.gitignore") == "rejections.jsonl\n"
+    capsys.readouterr()
+    assert run(repo, "rejections") == 0
+    assert "source 2; size 113 -> 113 lines so far, not" in capsys.readouterr().out
+    repo.write("src/util.py", "Y = 2\n")
+    assert run(repo, "check") == 0
+    text, line = capsys.readouterr().out.splitlines()[-2:]
+    assert text == "ratchet: rejections by ceiling: source 2; size 113 -> 111 lines before pass"
+    assert json.loads(line)["rejections"] == {"source": 2}
+    assert run(repo, "check") == 0 and "rejections" not in capsys.readouterr().out
+    assert run(repo, "rejections") == 0 and capsys.readouterr().out.endswith(line + "\n")
+    monkeypatch.setattr("ratchet.rejections.KEEP", 3)
+    repo.append("src/util.py", "V = 1\n" * 9)
+    for _ in range(4):
+        run(repo, "check")
+    assert len(repo.read(".ratchet/rejections.jsonl").splitlines()) == 3

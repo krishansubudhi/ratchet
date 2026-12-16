@@ -109,6 +109,20 @@ Refused again on the same change? Stop here: report these numbers to a human ins
 Humans see the same facts with "allow the growth" instead of "ask a human".
 Other wordings: [How it works](docs/how-it-works.md#refusal-wording).
 
+## Rejections by ceiling
+
+Every refusal is logged in `.ratchet/rejections.jsonl` (time, which ceiling tripped,
+its size against the limit; capped at the last 500 rows, git-ignored). When the check
+finally passes, it prints how many times each ceiling refused and how the size moved,
+then the same data as one JSON line for other tools. `ratchet rejections` prints it
+any time. A real run, where a coding agent was refused seven times before passing:
+
+```
+ratchet: ok -- source 586/600, tests 140/140
+ratchet: rejections by ceiling: source 4, tests 3; size 1,190 -> 726 tokens before pass
+{"rejections": {"source": 4, "tests": 3}, "since": "2026-12-16T06:13:44-0800", "size_first": 1190, "size_last": 726, "unit": "tokens", "passed": "2026-12-16T06:13:46-0800"}
+```
+
 ## Count tokens, not lines
 
 A line budget has a loophole: squeezing code onto fewer lines makes it look

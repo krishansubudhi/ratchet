@@ -1,6 +1,6 @@
 # Copyright 2026 Krishan Subudhi
 # SPDX-License-Identifier: Apache-2.0
-"""Command line: init, check, budget, grant, tighten, growth. Exit 0 ok, 1 refused,
+"""Command line: init, check, budget, grant, tighten, growth, rejections. Exit 0 ok, 1 refused,
 2 error."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import os
 import sys
 from typing import Any, Sequence
 
-from . import __version__, config, growth, measure, rules
+from . import __version__, config, growth, measure, rejections, rules
 from .badge import OUT, cmd_badge
 from .rules import n
 
@@ -223,16 +223,20 @@ def cmd_check(root: str, args: argparse.Namespace) -> int:
             for grew in result["grew"].values()
             for p, _ in grew
         }
+    note = rejections.record(root, violations, sum(rules.totals(sizes).values()), unit)
     if args.json:
         payload = dict(
             result,
             unit=unit,
             violations=[v.to_dict() for v in violations],
             grew={g: [{"path": p, "lines": d} for p, d in v] for g, v in result["grew"].items()},
+            rejections=note,
         )
         print(json.dumps(payload, indent=2))
     else:
         print(render(result, violations, agent_mode(args.hook)))
+        if note:
+            print(rejections.render(note))
     return REFUSED if violations else OK
 
 
@@ -398,6 +402,12 @@ def cmd_tighten(root: str, args: argparse.Namespace) -> int:
     return OK
 
 
+def cmd_rejections(root: str, args: argparse.Namespace) -> int:
+    s = rejections.summary(rejections.rows(root), config.load(root)["unit"])
+    print(rejections.render(s) if s else "ratchet: no rejections logged")
+    return OK
+
+
 def cmd_growth(args: argparse.Namespace) -> int:
     print(growth.report(os.path.join(args.dir, args.path), args.days))
     return OK
@@ -469,6 +479,7 @@ def parser() -> argparse.ArgumentParser:
     s = sub.add_parser("growth", help="report how fast a git repo grew; no config needed")
     s.add_argument("path", nargs="?", default=".")
     s.add_argument("--days", type=int, default=90)
+    sub.add_parser("rejections", help="refusals per ceiling since the last pass")
     return p
 
 
@@ -480,6 +491,7 @@ COMMANDS = {
     "tighten": cmd_tighten,
     "badge": cmd_badge,
     "growth": cmd_growth,
+    "rejections": cmd_rejections,
 }
 
 
