@@ -169,6 +169,8 @@ configs are unaffected.
 
 **0.4.3:** Republish to the Marketplace so the new title shows. No code change.
 
+**0.4.4:** Each refusal is logged; a pass after refusals, and the new `ratchet rejections`, summarise them by ceiling.
+
 ## More
 
 - [Code growth, 2023 to 2026](docs/code-growth.md): line counts for 24 open-source repos; mature projects grew faster in 2026 than in 2023 to 2025.
