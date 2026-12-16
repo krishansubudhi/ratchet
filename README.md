@@ -115,7 +115,7 @@ Every refusal is logged in `.ratchet/rejections.jsonl` (time, which ceiling trip
 its size against the limit; capped at the last 500 rows, git-ignored). When the check
 finally passes, it prints how many times each ceiling refused and how the size moved,
 then the same data as one JSON line for other tools. `ratchet rejections` prints it
-any time. A real run, where a coding agent was refused seven times before passing:
+any time. Example output from a scripted test repo, refused seven times before passing:
 
 ```
 ratchet: ok -- source 586/600, tests 140/140
