@@ -160,5 +160,59 @@
   "ext": ".py",
   "code": "a = 1\nb = 2\nc = 3\n",
   "tokens": 9
+ },
+ {
+  "name": "kotlin lambda",
+  "ext": ".kt",
+  "code": "val total = items.sumOf { it.price }\n",
+  "tokens": 11
+ },
+ {
+  "name": "kotlin nullable type",
+  "ext": ".kt",
+  "code": "fun name(user: User?): String\n",
+  "tokens": 10
+ },
+ {
+  "name": "kotlin line comment",
+  "ext": ".kt",
+  "code": "val x = 1 // set x\n",
+  "tokens": 5
+ },
+ {
+  "name": "ruby block",
+  "ext": ".rb",
+  "code": "total = items.sum { |item| item.price }\n",
+  "tokens": 13
+ },
+ {
+  "name": "ruby hash",
+  "ext": ".rb",
+  "code": "options = { retries: 3, verbose: true }\n",
+  "tokens": 11
+ },
+ {
+  "name": "ruby safe navigation",
+  "ext": ".rb",
+  "code": "name = user&.profile&.name\n",
+  "tokens": 9
+ },
+ {
+  "name": "php method call",
+  "ext": ".php",
+  "code": "$total = $items->sum();\n",
+  "tokens": 11
+ },
+ {
+  "name": "php string concatenation",
+  "ext": ".php",
+  "code": "echo \"Hello, \" . $name;\n",
+  "tokens": 7
+ },
+ {
+  "name": "php array",
+  "ext": ".php",
+  "code": "$config = ['retries' => 3, 'verbose' => true];\n",
+  "tokens": 17
  }
 ]
