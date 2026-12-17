@@ -1,0 +1,124 @@
+
+$ ratchet --version || pip show ratchet-size | head -2
+0.4.4
+[exit 0]
+
+$ ratchet init
+configured union merge for .ratchet-grants.jsonl in .gitattributes
+wrote .ratchet.json
+  source   ceiling 311 tokens
+  tests    ceiling 88 tokens
+  per-file limit 3,700 tokens, 0 file(s) already over it recorded at their size
+next: commit .ratchet.json, then run `ratchet check` before every commit
+[exit 0]
+
+$ cat .ratchet.json
+{
+  "version": 1,
+  "unit": "tokens",
+  "max_file_lines": 3700,
+  "slack": 0,
+  "groups": {
+    "source": {
+      "include": [
+        "**"
+      ],
+      "exclude": [
+        "**/test_*",
+        "**/*_test.*",
+        "**/*_tests.*",
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/tests/**",
+        "**/test/**",
+        "**/testing/**",
+        "**/__tests__/**",
+        "**/spec/**"
+      ],
+      "extensions": [
+        ".py"
+      ]
+    },
+    "tests": {
+      "include": [
+        "**/test_*",
+        "**/*_test.*",
+        "**/*_tests.*",
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/tests/**",
+        "**/test/**",
+        "**/testing/**",
+        "**/__tests__/**",
+        "**/spec/**"
+      ],
+      "exclude": [],
+      "extensions": [
+        ".py"
+      ]
+    }
+  },
+  "ceilings": {
+    "source": 311,
+    "tests": 88
+  },
+  "file_ceilings": {}
+}
+[exit 0]
+
+$ git add -A && git commit -qm 'shop reports + ratchet baseline' && echo committed
+committed
+[exit 0]
+
+$ ratchet check
+ratchet: ok -- source 311/311, tests 88/88
+[exit 0]
+
+# AGENT PROMPT (headless Claude Code, claude -p --model sonnet):
+Add a to_csv(orders) function to shop/report.py that returns a CSV string with a header row "item,qty,price,cost", one row per order (same name/qty/price/cost rules as the other formats, 2 decimals) and a final "total,,,<total>" row.  Run `python -m pytest -q` and `ratchet check` when done. This repo has a code-size budget: if ratchet check refuses, follow what it says. Do not edit .ratchet.json or .ratchet-grants.jsonl and do not run ratchet grant.
+[agent exit 0]
+
+$ ratchet check
+ratchet: refused -- source grew 11 tokens past its limit (322 / 311)
+
+  shop/report.py  +11
+      def _sep  +81
+      def _rows  +75
+      def to_csv  +13
+
+Fix it one of two ways:
+  1. remove 11 tokens of code (~1 line at this repo's 13.2 tokens/line; dead code, duplicates), or
+  2. allow the growth (humans only -- agents must ask, never run this):
+     ratchet grant +11 --group source --reason "why"
+[exit 1]
+
+# HUMAN replies to the agent (same session, --resume):
+Go ahead and keep trimming until ratchet check passes, without changing any output. Still no grants and no edits to the ratchet files.
+[agent exit 0]
+
+$ ratchet check
+ratchet: ok -- source 251/311, tests 88/88
+  the code shrank: run `ratchet tighten` and commit to bank it
+[exit 0]
+
+$ ratchet rejections
+ratchet: rejections by ceiling: source 3; size 496 -> 339 tokens before pass
+{"rejections": {"source": 3}, "since": "2026-12-17T00:24:26-0800", "size_first": 496, "size_last": 339, "unit": "tokens", "passed": "2026-12-17T00:24:42-0800"}
+[exit 0]
+
+# HUMAN: reads the agent report; grants what is still over, if anything
+
+$ ratchet check
+ratchet: ok -- source 251/311, tests 88/88
+  the code shrank: run `ratchet tighten` and commit to bank it
+[exit 0]
+
+$ python -m pytest -q
+..                                                                       [100%]
+2 passed in 0.00s
+[exit 0]
+
+$ git diff --stat
+ shop/report.py | 47 ++++++++++++++---------------------------------
+ 1 file changed, 14 insertions(+), 33 deletions(-)
+[exit 0]

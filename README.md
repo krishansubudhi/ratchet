@@ -123,6 +123,8 @@ ratchet: rejections by ceiling: source 4, tests 3; size 1,190 -> 726 tokens befo
 {"rejections": {"source": 4, "tests": 3}, "since": "2026-12-16T06:13:44-0800", "size_first": 1190, "size_last": 726, "unit": "tokens", "passed": "2026-12-16T06:13:46-0800"}
 ```
 
+A real agent run, refused twice and then passing after a refactor, with its transcript and log: [docs/rejection-to-pass](docs/rejection-to-pass/).
+
 ## Count tokens, not lines
 
 A line budget has a loophole: squeezing code onto fewer lines makes it look
