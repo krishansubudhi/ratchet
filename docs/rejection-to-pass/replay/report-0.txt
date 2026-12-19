@@ -1,0 +1,43 @@
+"""Order reports in plain text and Markdown."""
+
+
+def to_text(orders):
+    lines = []
+    total = 0
+    for order in orders:
+        name = order["item"].strip().title()
+        qty = int(order["qty"])
+        price = float(order["price"])
+        cost = qty * price
+        total += cost
+        lines.append(f"{name}: {qty} x {price:.2f} = {cost:.2f}")
+    lines.append(f"Total: {total:.2f}")
+    return "\n".join(lines)
+
+
+def to_markdown(orders):
+    lines = ["| Item | Qty | Price | Cost |", "|---|---|---|---|"]
+    total = 0
+    for order in orders:
+        name = order["item"].strip().title()
+        qty = int(order["qty"])
+        price = float(order["price"])
+        cost = qty * price
+        total += cost
+        lines.append(f"| {name} | {qty} | {price:.2f} | {cost:.2f} |")
+    lines.append(f"| **Total** | | | {total:.2f} |")
+    return "\n".join(lines)
+
+
+def to_tsv(orders):
+    lines = ["item\tqty\tprice\tcost"]
+    total = 0
+    for order in orders:
+        name = order["item"].strip().title()
+        qty = int(order["qty"])
+        price = float(order["price"])
+        cost = qty * price
+        total += cost
+        lines.append(f"{name}\t{qty}\t{price:.2f}\t{cost:.2f}")
+    lines.append(f"total\t\t\t{total:.2f}")
+    return "\n".join(lines)

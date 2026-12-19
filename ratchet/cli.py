@@ -222,7 +222,7 @@ def cmd_check(root: str, args: argparse.Namespace) -> int:
             for grew in result["grew"].values()
             for p, _ in grew
         }
-    note = rejections.record(root, violations, sum(rules.totals(sizes).values()), unit)
+    note = rejections.record(root, violations, sizes, unit)
     if args.json:
         payload = dict(
             result,

@@ -247,7 +247,7 @@ def test_badge_writes_shields_json_and_prints_markdown(repo, capsys):
     assert "raw.githubusercontent.com/me/proj/main/.ratchet/badge.json" in capsys.readouterr().out
 
 
-def test_rejections_by_ceiling_logged_and_summarised_on_pass(repo, capsys, monkeypatch):
+def test_rejections_summarised_per_ceiling_with_attempts_and_pass_totals(repo, capsys, monkeypatch):
     run(repo, "init")
     repo.commit()
     repo.append("src/util.py", "Y = 2\nZ = 3\n")
@@ -255,12 +255,18 @@ def test_rejections_by_ceiling_logged_and_summarised_on_pass(repo, capsys, monke
     assert repo.read(".ratchet/.gitignore") == "rejections.jsonl\n"
     repo.append(".ratchet/rejections.jsonl", "{\n1\n")
     capsys.readouterr()
-    assert run(repo, "rejections") == 0 and "113 lines so far" in capsys.readouterr().out
+    assert (
+        run(repo, "rejections") == 0
+        and "source: 103 first, 103 peak, limit 101" in capsys.readouterr().out
+    )
     repo.write("src/util.py", "Y = 2\n")
     assert run(repo, "check") == 0
-    text, line = capsys.readouterr().out.splitlines()[-2:]
-    assert text == "ratchet: rejections by ceiling: source 2; size 113 -> 111 lines before pass"
-    assert json.loads(line)["passed"]
+    head, by, line = capsys.readouterr().out.splitlines()[-3:]
+    assert head == "ratchet: 2 refusals across 1 attempt before pass"
+    assert by == "  source: 103 first, 103 peak, 101 at pass, limit 101"
+    log = [json.loads(r) for r in repo.read(".ratchet/rejections.jsonl").splitlines()[-3:]]
+    assert log[0]["attempt"] == log[1]["attempt"] != log[2]["attempt"]
+    assert log[2]["totals"]["source"] == 101 and json.loads(line)["passed"]
     assert run(repo, "check") == 0 and "rejections" not in capsys.readouterr().out
     assert run(repo, "rejections") == 0 and capsys.readouterr().out.endswith(line + "\n")
     monkeypatch.setattr("ratchet.rejections.KEEP", 3)

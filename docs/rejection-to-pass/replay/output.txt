@@ -1,0 +1,16 @@
+$ ratchet check   # report-1.txt
+ratchet: refused -- source grew 97 tokens past its limit (408 / 311)
+$ ratchet check   # report-2.txt
+ratchet: refused -- source grew 11 tokens past its limit (322 / 311)
+$ ratchet check   # report-2.txt
+ratchet: refused -- source grew 11 tokens past its limit (322 / 311)
+$ ratchet check   # report-3.txt
+ratchet: ok -- source 251/311, tests 88/88
+ratchet: 3 refusals across 2 attempts before pass
+  source: 408 first, 408 peak, 251 at pass, limit 311
+{"rejections": {"source": 3}, "attempts": 2, "ceilings": {"source": {"first": 408, "peak": 408, "limit": 311, "at_pass": 251}}, "since": "2026-12-18T19:07:59-0800", "size_first": 496, "size_last": 339, "unit": "tokens", "passed": "2026-12-18T19:07:59-0800"}
+
+{"ts": "2026-12-18T19:07:59-0800", "attempt": "6d18d42a", "ceiling": "source", "measured": 408, "limit": 311, "size": 496}
+{"ts": "2026-12-18T19:07:59-0800", "attempt": "1e425150", "ceiling": "source", "measured": 322, "limit": 311, "size": 410}
+{"ts": "2026-12-18T19:07:59-0800", "attempt": "1e425150", "ceiling": "source", "measured": 322, "limit": 311, "size": 410}
+{"ts": "2026-12-18T19:07:59-0800", "attempt": "0707d153", "pass": true, "size": 339, "totals": {"source": 251, "tests": 88}}

@@ -1,0 +1,24 @@
+"""Order reports in plain text and Markdown."""
+
+
+def _report(orders, head, row, foot):
+    rows = [(o["item"].strip().title(), int(o["qty"]), float(o["price"])) for o in orders]
+    lines = head + [row.format(n=n, q=q, p=p, c=q * p) for n, q, p in rows]
+    return "\n".join(lines + [foot.format(sum(q * p for _, q, p in rows))])
+
+
+def to_text(orders):
+    return _report(orders, [], "{n}: {q} x {p:.2f} = {c:.2f}", "Total: {:.2f}")
+
+
+def to_markdown(orders):
+    head = ["| Item | Qty | Price | Cost |", "|---|---|---|---|"]
+    return _report(orders, head, "| {n} | {q} | {p:.2f} | {c:.2f} |", "| **Total** | | | {:.2f} |")
+
+
+def to_tsv(orders):
+    return _report(orders, ["item\tqty\tprice\tcost"], "{n}\t{q}\t{p:.2f}\t{c:.2f}", "total\t\t\t{:.2f}")
+
+
+def to_csv(orders):
+    return _report(orders, ["item,qty,price,cost"], "{n},{q},{p:.2f},{c:.2f}", "total,,,{:.2f}")
