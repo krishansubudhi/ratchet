@@ -236,7 +236,25 @@ def cmd_check(root: str, args: argparse.Namespace) -> int:
         print(render(result, violations, agent_mode(args.hook)))
         if note:
             print(rejections.render(note))
+        if not violations and not agent_mode(args.hook):
+            _star_tip()
     return REFUSED if violations else OK
+
+
+def _star_tip() -> None:
+    """Once per install, after a human's first passing check; RATCHET_NO_TIP=1 or CI skips it."""
+    if os.environ.get("RATCHET_NO_TIP") or os.environ.get("CI"):
+        return
+    home = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    try:
+        os.makedirs(os.path.join(home, "ratchet"), exist_ok=True)
+        open(os.path.join(home, "ratchet", "tip-shown"), "x").close()
+    except OSError:
+        return
+    print(
+        "\ntip: if ratchet keeps your repo lean, a star helps others find it:"
+        " https://github.com/krishansubudhi/ratchet (shown once; RATCHET_NO_TIP=1 hides it)"
+    )
 
 
 def _budget(root: str, cfg: dict[str, Any]) -> dict[str, Any]:

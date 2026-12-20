@@ -51,6 +51,8 @@ def funcs(count, prefix="f"):
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     [monkeypatch.delenv(v, raising=False) for v in ("RATCHET_AGENT", "GIT_INDEX_FILE", *AGENT_ENV)]
+    monkeypatch.setenv("RATCHET_NO_TIP", "1")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
     r = Repo(tmp_path)
     r.write("src/app.py", funcs(50))  # 100 lines
     r.write("src/util.py", "X = 1\n")  # 1 line

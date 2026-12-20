@@ -273,3 +273,14 @@ def test_rejections_summarised_per_ceiling_with_attempts_and_pass_totals(repo, c
     repo.append("src/util.py", "V = 1\n" * 9)
     [run(repo, "check") for _ in range(4)]
     assert repo.read(".ratchet/rejections.jsonl").count("\n") == 3
+
+
+def test_star_tip_shows_once_per_install_and_never_to_agents(repo, capsys, monkeypatch):
+    run(repo, "init")
+    monkeypatch.delenv("RATCHET_NO_TIP")
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setenv("CLAUDECODE", "1")
+    assert run(repo, "check") == 0 and "star" not in capsys.readouterr().out
+    monkeypatch.delenv("CLAUDECODE")
+    assert run(repo, "check") == 0 and "a star helps" in capsys.readouterr().out
+    assert run(repo, "check") == 0 and "star" not in capsys.readouterr().out

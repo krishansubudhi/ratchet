@@ -11,3 +11,5 @@
 {"after": 5529, "before": 5236, "by": "chef", "lines": 293, "reason": "test for rejections by ceiling", "target": "tests", "ts": "2026-12-16T14:13:37Z"}
 {"after": 13680, "before": 13358, "by": "chef", "lines": 322, "reason": "rejections: per-ceiling first/peak/at-pass/limit, pass-row totals, attempt ids (requested by a user)", "target": "source", "ts": "2026-12-19T03:06:33Z"}
 {"after": 5623, "before": 5529, "by": "chef", "lines": 94, "reason": "test for per-ceiling summary and attempt ids", "target": "tests", "ts": "2026-12-19T03:06:33Z"}
+{"after": 13848, "before": 13680, "by": "chef", "lines": 168, "reason": "one-time opt-out star tip after a human's first passing check", "target": "source", "ts": "2026-12-20T11:32:37Z"}
+{"after": 5762, "before": 5623, "by": "chef", "lines": 139, "reason": "test for the one-time star tip", "target": "tests", "ts": "2026-12-20T11:32:37Z"}

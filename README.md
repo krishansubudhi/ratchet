@@ -27,6 +27,8 @@ A real run on [pallets/click](https://github.com/pallets/click); the bloated
 change is a scripted patch standing in for an agent. Full commands and output:
 [docs/examples.md](docs/examples.md).
 
+⭐ **If ratchet saved you from a bloated PR, star the repo** so other people can find it.
+
 ## Free growth report
 
 Curious how fast a repo's code is growing? [Open a "Report my repo" issue](https://github.com/krishansubudhi/ratchet/issues/new?template=report-my-repo.yml)
