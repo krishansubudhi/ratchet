@@ -3,6 +3,8 @@ https://github.com/BerriAI/litellm,counted (table),c339a3a61988,5669abf8240d,953
 https://github.com/BerriAI/litellm,generated or data,c339a3a61988,5669abf8240d,172,48169
 https://github.com/BerriAI/litellm,hand-written,c339a3a61988,5669abf8240d,952835,4625135
 https://github.com/BerriAI/litellm,tests/,c339a3a61988,5669abf8240d,405409,2639008
+https://github.com/BerriAI/litellm,tests/unit/,c339a3a61988,5669abf8240d,0,1890990
+https://github.com/BerriAI/litellm,tests/integration/,c339a3a61988,5669abf8240d,0,590590
 https://github.com/BerriAI/litellm,ui/ + litellm/ui/,c339a3a61988,5669abf8240d,120890,521950
 https://github.com/BerriAI/litellm,litellm/rust/,c339a3a61988,5669abf8240d,0,342957
 https://github.com/openai/codex,counted (table),66b7c673e96d,66618f0512cc,270393,2503141
