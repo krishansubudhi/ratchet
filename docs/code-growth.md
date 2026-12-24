@@ -140,20 +140,22 @@ same counting script over a rolling year (2025-12-13 to 2026-12-13 as of
 writing), which is why its litellm and codex figures differ from the ones
 here; it also leaves out generated headers and translation tables.
 
-So the suspicion was wrong: the raw counts were at most 1.1% high. Where the
-growth went:
+So the suspicion was wrong: the raw counts were at most 1.1% high. These are the three
+second-level directories that grew most in each repo:
 
 | Repo | Directory | 2026-01 | Today | Growth |
 |---|---|--:|--:|--:|
-| litellm | `tests/` | 405,409 | 2,639,008 | +2,233,599 |
-| litellm | dashboard UI (`ui/`, moved to `litellm/ui/`) | 120,890 | 521,950 | +401,060 |
-| litellm | `litellm/rust/` (new Rust crates) | 0 | 342,957 | +342,957 |
+| litellm | `tests/unit/` | 0 | 1,890,990 | +1,890,990 |
+| litellm | `tests/integration/` | 0 | 590,590 | +590,590 |
+| litellm | `litellm/ui/` (2026-01 count is from its old home, `ui/`) | 120,890 | 521,950 | +401,060 |
 | codex | `codex-rs/tui/` | 47,109 | 543,162 | +496,053 |
 | codex | `codex-rs/core/` | 85,903 | 549,971 | +464,068 |
 | codex | `codex-rs/app-server/` | 14,176 | 225,556 | +211,380 |
 
-Tests are a large part of both. 60% of litellm's 2026 growth is under
-`tests/`. In codex, files under a `tests/` directory or named `*_tests.rs`,
+Tests are a large part of both. litellm's `tests/` as a whole went from
+405,409 to 2,639,008 lines, 60% of its 2026 growth; `tests/unit/` and
+`tests/integration/` did not exist at the first date, so part of their
+count may be older tests that moved. In codex, files under a `tests/` directory or named `*_tests.rs`,
 `tests.rs` or `*.test.ts` went from 58,946 to 1,230,935 lines, about half
 of today's count. The same figures are in
 [`code-growth-audit.csv`](code-growth-audit.csv).
