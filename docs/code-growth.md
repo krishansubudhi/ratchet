@@ -140,8 +140,8 @@ same counting script over a rolling year (2025-12-13 to 2026-12-13 as of
 writing), which is why its litellm and codex figures differ from the ones
 here; it also leaves out generated headers and translation tables.
 
-So the suspicion was wrong: the raw counts were at most 1.1% high. These are the three
-second-level directories that grew most in each repo:
+So the suspicion was wrong: the raw counts were at most 1.1% high. These are
+the three second-level directories that grew most in each repo:
 
 | Repo | Directory | 2026-01 | Today | Growth |
 |---|---|--:|--:|--:|
@@ -155,8 +155,8 @@ second-level directories that grew most in each repo:
 Tests are a large part of both. litellm's `tests/` as a whole went from
 405,409 to 2,639,008 lines, 60% of its 2026 growth; `tests/unit/` and
 `tests/integration/` did not exist at the first date, so part of their
-count may be older tests that moved. In codex, files under a `tests/` directory or named `*_tests.rs`,
-`tests.rs` or `*.test.ts` went from 58,946 to 1,230,935 lines, about half
+count may be older tests that moved. In codex, files under a `tests/`
+directory or named `*_tests.rs`, `tests.rs` or `*.test.ts` went from 58,946 to 1,230,935 lines, about half
 of today's count. The same figures are in
 [`code-growth-audit.csv`](code-growth-audit.csv).
 
